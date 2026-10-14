@@ -52,6 +52,14 @@ These APIs enable configuration API for Secure Agentless Access (SAA).
 
 See [Secure Agentless Access APIs](/scm/api/config/secure-agentless-access/saa-apis/) for full details.
 
+---
+
+### Strata Cloud Manager — Setup (Updated)
+
+Additional endpoint and schema updates.
+
+See [Setup APIs](/scm/api/config/sase/setup/software-update/) for full details.
+
 ## September 2026
 
 ### Strata Cloud Manager — Compliance Frameworks (Updated)
