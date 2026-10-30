@@ -84,6 +84,22 @@ See [Secure Agentless Access APIs](/scm/api/config/secure-agentless-access/saa-a
 
 See [Config Cleanup APIs](/scm/api/config/posture-management/config-cleanup/config-cleanup/) for full details.
 
+---
+
+### Strata Cloud Manager — Deployment (Updated)
+
+Additional endpoint and schema updates.
+
+See [Deployment APIs](/scm/api/config/sase/deployment/deployment-services/) for full details.
+
+---
+
+### Strata Cloud Manager — Mobileagent (Updated)
+
+Additional endpoint and schema updates.
+
+See [Mobileagent APIs](/scm/api/config/sase/mobileagent/mobile-agent/) for full details.
+
 ## September 2026
 
 ### Strata Cloud Manager — Compliance Frameworks (Updated)
