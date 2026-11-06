@@ -21,6 +21,28 @@ Additional endpoint and schema updates.
 
 See [NGTS TLS Protect Cloud APIs](/scm/api/config/ngts/ngts-api/) for full details.
 
+---
+
+### Strata Cloud Manager — Identity (Updated)
+
+2 new endpoints.
+
+<details><summary>View endpoints (7)</summary>
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/redistribution-segment` | List redistribution segments |
+| POST | `/redistribution-segment` | Create a redistribution segment |
+| PUT | `/redistribution-segment` | Update a redistribution segment by name |
+| DELETE | `/redistribution-segment` | Delete a redistribution segment by name |
+| GET | `/redistribution-segment/{id}` | Get a redistribution segment |
+| PUT | `/redistribution-segment/{id}` | Update a redistribution segment |
+| DELETE | `/redistribution-segment/{id}` | Delete a redistribution segment |
+
+</details>
+
+See [Identity APIs](/scm/api/config/sase/identity/identity-services/) for full details.
+
 ## October 2026
 
 ### CloudNGFW, NGFW, SASE — Security Services (Updated)
