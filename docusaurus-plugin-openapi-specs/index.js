@@ -92,17 +92,39 @@ function specsForPath(specs, specPath) {
   );
 }
 
+const isUrl = (specPath) => /^https?:\/\//.test(specPath);
+
+function configEntries(openapiConfig) {
+  return Object.values(openapiConfig ?? {}).flatMap((options) => [
+    options,
+    ...Object.values(options.versions ?? {}),
+  ]);
+}
+
+// Specs that an openapi-docs config entry builds pages from, and so link to a
+// download.
+function configuredSpecs(openapiConfig, specs, siteDir) {
+  return new Set(
+    configEntries(openapiConfig).flatMap(({ specPath }) =>
+      specPath && !isUrl(specPath)
+        ? specsForPath(specs, path.resolve(siteDir, specPath))
+        : []
+    )
+  );
+}
+
 const infoKey = (title, version) => `${title}\u0000${version}`;
 
 // Sets downloadUrl when specPath holds one spec; returns the specs of a
 // multi-spec directory so the info page generator can match them by title.
 function assignDownloadUrl(options, specs, siteDir, urlFor) {
   const { specPath } = options;
-  if (!specPath || /^https?:\/\//.test(specPath) || options.downloadUrl)
-    return [];
+  if (!specPath || isUrl(specPath) || options.downloadUrl) return [];
   const absPath = path.resolve(siteDir, specPath);
+  const stat = fs.statSync(absPath, { throwIfNoEntry: false });
+  if (!stat) return [];
   const staticRel = path.relative(path.join(siteDir, "static"), absPath);
-  if (!staticRel.startsWith("..") && fs.statSync(absPath).isFile()) {
+  if (!staticRel.startsWith("..") && stat.isFile()) {
     options.downloadUrl = urlFor({ staticRel });
     return [];
   }
@@ -162,26 +184,46 @@ module.exports = function openapiSpecsPlugin(context) {
         fs.copyFileSync(file, dest);
       }
       const config = await createConfig({});
-      const bundled = specs.filter((spec) => spec.external);
-      for (const spec of bundled) {
-        const { bundle: result, problems } = await bundle({
-          ref: spec.file,
-          config,
-        });
-        const errors = problems.filter((p) => p.severity === "error");
-        if (errors.length > 0) {
+      const openapiPlugin = context.siteConfig.plugins.find(
+        (plugin) =>
+          Array.isArray(plugin) &&
+          plugin[0] === "docusaurus-plugin-openapi-docs"
+      );
+      const configured = configuredSpecs(
+        openapiPlugin?.[1]?.config,
+        specs,
+        context.siteDir
+      );
+      const toBundle = specs.filter(
+        (spec) => spec.external && configured.has(spec)
+      );
+      let bundled = 0;
+      for (const spec of toBundle) {
+        try {
+          const { bundle: result, problems } = await bundle({
+            ref: spec.file,
+            config,
+          });
+          const errors = problems.filter((p) => p.severity === "error");
+          if (errors.length > 0) {
+            console.warn(
+              `[openapi-specs] ${spec.rel}: ${errors.length} unresolved $ref(s), first: ${errors[0].message}`
+            );
+          }
+          const content =
+            path.extname(spec.rel) === ".json"
+              ? JSON.stringify(result.parsed, null, 2)
+              : stringifyYaml(result.parsed);
+          fs.writeFileSync(path.join(target, spec.downloadRel), content);
+          bundled++;
+        } catch (err) {
           console.warn(
-            `[openapi-specs] ${spec.rel}: ${errors.length} unresolved $ref(s), first: ${errors[0].message}`
+            `[openapi-specs] ${spec.rel}: bundle failed, skipped: ${err.message}`
           );
         }
-        const content =
-          path.extname(spec.rel) === ".json"
-            ? JSON.stringify(result.parsed, null, 2)
-            : stringifyYaml(result.parsed);
-        fs.writeFileSync(path.join(target, spec.downloadRel), content);
       }
       console.log(
-        `[openapi-specs] Published ${files.length} files and ${bundled.length} bundled specs to /${SPECS_DIR}/`
+        `[openapi-specs] Published ${files.length} files and ${bundled} of ${toBundle.length} bundled specs to /${SPECS_DIR}/`
       );
     },
   };
