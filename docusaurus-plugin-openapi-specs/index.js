@@ -1,8 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const {
-  createInfoPageMD,
-} = require("docusaurus-plugin-openapi-docs/lib/markdown");
 
 const SPECS_DIR = "openapi-specs";
 const PUBLISH_EXTENSIONS = new Set([
@@ -19,26 +16,51 @@ const PUBLISH_EXTENSIONS = new Set([
 ]);
 const SPEC_EXTENSIONS = new Set([".yaml", ".yml", ".json"]);
 
+const isUrl = (ref) => /^[a-z][a-z0-9+.-]*:/i.test(ref);
+const extOf = (file) => path.extname(file).toLowerCase();
+
 function walk(dir) {
   const files = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith(".")) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) files.push(...walk(full));
-    else if (PUBLISH_EXTENSIONS.has(path.extname(entry.name).toLowerCase()))
-      files.push(full);
+    else if (SPEC_EXTENSIONS.has(extOf(entry.name))) files.push(full);
   }
   return files;
 }
 
-function hasExternalRef(node) {
-  if (!node || typeof node !== "object") return false;
-  if (Array.isArray(node)) return node.some(hasExternalRef);
-  return Object.entries(node).some(([key, value]) =>
-    key === "$ref" && typeof value === "string"
-      ? !value.startsWith("#")
-      : hasExternalRef(value)
+function collectRefs(node, refs = []) {
+  if (!node || typeof node !== "object") return refs;
+  if (Array.isArray(node)) {
+    node.forEach((item) => collectRefs(item, refs));
+    return refs;
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "$ref" && typeof value === "string") refs.push(value);
+    else collectRefs(value, refs);
+  }
+  return refs;
+}
+
+function markdownLinks(text) {
+  return [...text.matchAll(/\]\(\s*<?([^)\s>]+)|\bsrc=["']([^"']+)["']/g)].map(
+    (match) => match[1] ?? match[2]
   );
+}
+
+// Resolves a local reference to an existing file inside root, or null.
+function resolveLocal(fromFile, ref, root) {
+  const target = ref.split(/[#?]/)[0];
+  if (!target || isUrl(target) || target.startsWith("/")) return null;
+  let abs;
+  try {
+    abs = path.resolve(path.dirname(fromFile), decodeURIComponent(target));
+  } catch {
+    return null;
+  }
+  if (!abs.startsWith(root + path.sep)) return null;
+  return fs.statSync(abs, { throwIfNoEntry: false })?.isFile() ? abs : null;
 }
 
 function toUrlPath(rel) {
@@ -50,25 +72,31 @@ function bundledName(rel) {
   return `${rel.slice(0, -ext.length)}.bundled${ext}`;
 }
 
+// Finds every OpenAPI/Swagger document under openapi-specs/ and the files they
+// reach through local $refs and Markdown links. Only those files are published.
 async function scanSpecs(siteDir) {
   const { parseYaml } = await import("@redocly/openapi-core");
   const root = path.join(siteDir, SPECS_DIR);
-  const files = walk(root);
-  const specs = [];
-  for (const file of files) {
-    const ext = path.extname(file).toLowerCase();
-    if (!SPEC_EXTENSIONS.has(ext)) continue;
-    let doc;
-    try {
-      const text = fs.readFileSync(file, "utf8");
-      doc = ext === ".json" ? JSON.parse(text) : parseYaml(text);
-    } catch {
-      continue;
+  const docs = new Map();
+  const parse = (file) => {
+    if (!docs.has(file)) {
+      let doc = null;
+      try {
+        const text = fs.readFileSync(file, "utf8");
+        doc = extOf(file) === ".json" ? JSON.parse(text) : parseYaml(text);
+      } catch {}
+      docs.set(file, doc);
     }
+    return docs.get(file);
+  };
+
+  const specs = [];
+  for (const file of walk(root)) {
+    const doc = parse(file);
     if (!doc || typeof doc !== "object" || !(doc.openapi || doc.swagger))
       continue;
     const rel = path.relative(root, file);
-    const external = hasExternalRef(doc);
+    const external = collectRefs(doc).some((ref) => !ref.startsWith("#"));
     specs.push({
       file,
       rel,
@@ -78,6 +106,27 @@ async function scanSpecs(siteDir) {
       downloadRel: external ? bundledName(rel) : rel,
     });
   }
+
+  const published = new Set(specs.map((spec) => spec.file));
+  const queue = [...published];
+  while (queue.length > 0) {
+    const file = queue.pop();
+    const refs = SPEC_EXTENSIONS.has(extOf(file))
+      ? collectRefs(parse(file))
+      : extOf(file) === ".md"
+        ? markdownLinks(fs.readFileSync(file, "utf8"))
+        : [];
+    for (const ref of refs) {
+      const target = resolveLocal(file, ref, root);
+      if (target && !published.has(target)) {
+        published.add(target);
+        queue.push(target);
+      }
+    }
+  }
+  const files = [...published]
+    .filter((file) => PUBLISH_EXTENSIONS.has(extOf(file)))
+    .sort();
   return { root, files, specs };
 }
 
@@ -92,12 +141,19 @@ function specsForPath(specs, specPath) {
   );
 }
 
-const isUrl = (specPath) => /^https?:\/\//.test(specPath);
+function openapiConfigOf(plugins) {
+  const plugin = plugins.find(
+    (entry) =>
+      Array.isArray(entry) && entry[0] === "docusaurus-plugin-openapi-docs"
+  );
+  return plugin?.[1]?.config ?? {};
+}
 
-function configEntries(openapiConfig) {
-  return Object.values(openapiConfig ?? {}).flatMap((options) => [
-    options,
+// Each openapi-docs config entry with the entries of its versions.
+function entryGroups(openapiConfig) {
+  return Object.values(openapiConfig).map((options) => [
     ...Object.values(options.versions ?? {}),
+    options,
   ]);
 }
 
@@ -105,11 +161,13 @@ function configEntries(openapiConfig) {
 // download.
 function configuredSpecs(openapiConfig, specs, siteDir) {
   return new Set(
-    configEntries(openapiConfig).flatMap(({ specPath }) =>
-      specPath && !isUrl(specPath)
-        ? specsForPath(specs, path.resolve(siteDir, specPath))
-        : []
-    )
+    entryGroups(openapiConfig)
+      .flat()
+      .flatMap(({ specPath }) =>
+        specPath && !isUrl(specPath)
+          ? specsForPath(specs, path.resolve(siteDir, specPath))
+          : []
+      )
   );
 }
 
@@ -136,37 +194,40 @@ function assignDownloadUrl(options, specs, siteDir, urlFor) {
   return candidates;
 }
 
-async function withSpecDownloads(openapiConfig, { siteDir, baseUrl }) {
+async function withSpecDownloads(plugins, { siteDir, baseUrl }) {
   const { specs } = await scanSpecs(siteDir);
   const urlFor = (spec) =>
     spec.staticRel
       ? `${baseUrl}${toUrlPath(spec.staticRel)}`
       : `${baseUrl}${SPECS_DIR}/${toUrlPath(spec.downloadRel)}`;
-  for (const options of Object.values(openapiConfig)) {
-    const unmatched = [
-      ...Object.values(options.versions ?? {}),
-      options,
-    ].flatMap((entry) => assignDownloadUrl(entry, specs, siteDir, urlFor));
+  for (const group of entryGroups(openapiConfigOf(plugins))) {
+    const options = group[group.length - 1];
+    const unmatched = group.flatMap((entry) =>
+      assignDownloadUrl(entry, specs, siteDir, urlFor)
+    );
     if (unmatched.length === 0) continue;
     const lookup = new Map();
     for (const spec of unmatched) {
       const key = infoKey(spec.title, spec.version);
       lookup.set(key, lookup.has(key) ? undefined : urlFor(spec));
     }
-    const generate =
-      options.markdownGenerators?.createInfoPageMD ?? createInfoPageMD;
+    const custom = options.markdownGenerators?.createInfoPageMD;
     options.markdownGenerators = {
       ...options.markdownGenerators,
-      createInfoPageMD: (pageData) =>
-        generate({
+      createInfoPageMD: (pageData) => {
+        const generate =
+          custom ??
+          require("docusaurus-plugin-openapi-docs/lib/markdown")
+            .createInfoPageMD;
+        return generate({
           ...pageData,
           downloadUrl:
             pageData.downloadUrl ??
             lookup.get(infoKey(pageData.info?.title, pageData.info?.version)),
-        }),
+        });
+      },
     };
   }
-  return openapiConfig;
 }
 
 module.exports = function openapiSpecsPlugin(context) {
@@ -184,13 +245,8 @@ module.exports = function openapiSpecsPlugin(context) {
         fs.copyFileSync(file, dest);
       }
       const config = await createConfig({});
-      const openapiPlugin = context.siteConfig.plugins.find(
-        (plugin) =>
-          Array.isArray(plugin) &&
-          plugin[0] === "docusaurus-plugin-openapi-docs"
-      );
       const configured = configuredSpecs(
-        openapiPlugin?.[1]?.config,
+        openapiConfigOf(context.siteConfig.plugins),
         specs,
         context.siteDir
       );
@@ -199,6 +255,7 @@ module.exports = function openapiSpecsPlugin(context) {
       );
       let bundled = 0;
       for (const spec of toBundle) {
+        const dest = path.join(target, spec.downloadRel);
         try {
           const { bundle: result, problems } = await bundle({
             ref: spec.file,
@@ -211,15 +268,16 @@ module.exports = function openapiSpecsPlugin(context) {
             );
           }
           const content =
-            path.extname(spec.rel) === ".json"
+            extOf(spec.rel) === ".json"
               ? JSON.stringify(result.parsed, null, 2)
               : stringifyYaml(result.parsed);
-          fs.writeFileSync(path.join(target, spec.downloadRel), content);
+          fs.writeFileSync(dest, content);
           bundled++;
         } catch (err) {
           console.warn(
-            `[openapi-specs] ${spec.rel}: bundle failed, skipped: ${err.message}`
+            `[openapi-specs] ${spec.rel}: bundle failed, published the source spec instead: ${err.message}`
           );
+          fs.copyFileSync(spec.file, dest);
         }
       }
       console.log(

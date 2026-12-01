@@ -1073,11 +1073,7 @@ async function createConfig() {
     }
     docsPlugin[1]["include"] = docsPluginInclude(filters);
   }
-  const openapiPlugin = config.plugins.find(
-    (plugin) =>
-      Array.isArray(plugin) && plugin[0] === "docusaurus-plugin-openapi-docs"
-  );
-  await withSpecDownloads(openapiPlugin[1].config, {
+  await withSpecDownloads(config.plugins, {
     siteDir: __dirname,
     baseUrl: config.baseUrl,
   });
