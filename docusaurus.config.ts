@@ -1,4 +1,5 @@
 import tailwindPlugin from "./plugins/tailwind-config.cjs";
+import { withSpecDownloads } from "./docusaurus-plugin-openapi-specs/index.js";
 
 /**
  * Copyright (c) 2017-present, Facebook, Inc.
@@ -1015,6 +1016,7 @@ const config = {
         storageKey: "cookie-consent-preferences",
       },
     ],
+    require.resolve("./docusaurus-plugin-openapi-specs/index.js"),
     tailwindPlugin,
   ],
   stylesheets: [
@@ -1071,6 +1073,10 @@ async function createConfig() {
     }
     docsPlugin[1]["include"] = docsPluginInclude(filters);
   }
+  await withSpecDownloads(config.plugins, {
+    siteDir: __dirname,
+    baseUrl: config.baseUrl,
+  });
   return config;
 }
 
