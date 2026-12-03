@@ -1078,6 +1078,13 @@ async function createConfig() {
     siteDir: __dirname,
     baseUrl: config.baseUrl,
   });
+  const openapiPlugin = config.plugins.find(
+    (plugin) =>
+      Array.isArray(plugin) && plugin[0] === "docusaurus-plugin-openapi-docs"
+  );
+  for (const options of Object.values(openapiPlugin?.[1]?.config ?? {})) {
+    (options as { markdownExport?: boolean }).markdownExport = true;
+  }
   return config;
 }
 
