@@ -32,7 +32,6 @@ import SchemaItem from "@theme/SchemaItem";
 import SchemaTabs from "@theme/SchemaTabs";
 import TabItem from "@theme/TabItem";
 import clsx from "clsx";
-import isEmpty from "lodash/isEmpty";
 
 import {
   getQualifierMessage,
@@ -49,7 +48,7 @@ const PB_BASE = "/prisma-browser";
 // ../SchemaItem/pbQualifierMessage; every other product keeps the stock
 // upstream output, so this ejected component stays behaviour-neutral for them.
 // Apart from this hook and its two call sites below, the file is an unmodified
-// eject of docusaurus-theme-openapi-docs 5.2.0. See UPSTREAM-SYNC.md.
+// eject of docusaurus-theme-openapi-docs 0.0.0-1506. See UPSTREAM-SYNC.md.
 function useQualifierMessage(): (schema?: SchemaObject) => string | undefined {
   const { pathname } = useLocation();
   return pathname.startsWith(PB_BASE)
@@ -160,12 +159,6 @@ const AnyOneOf: React.FC<SchemaProps> = ({
   const key = schema.oneOf ? "oneOf" : "anyOf";
   const schemaArray = schema[key];
 
-  // Empty oneOf/anyOf arrays are valid in OpenAPI specs but would cause the
-  // Tabs component to throw "requires at least one TabItem". Return null instead.
-  if (!schemaArray || !Array.isArray(schemaArray) || schemaArray.length === 0) {
-    return null;
-  }
-
   const type = schema.oneOf
     ? translate({ id: "theme.openapi.schemaItem.oneOf", message: "oneOf" })
     : translate({ id: "theme.openapi.schemaItem.anyOf", message: "anyOf" });
@@ -195,6 +188,12 @@ const AnyOneOf: React.FC<SchemaProps> = ({
     },
     [schemaPath, dispatch]
   );
+
+  // Empty oneOf/anyOf arrays are valid in OpenAPI specs but would cause the
+  // Tabs component to throw "requires at least one TabItem". Return null instead.
+  if (!schemaArray || !Array.isArray(schemaArray) || schemaArray.length === 0) {
+    return null;
+  }
 
   return (
     <>
@@ -603,7 +602,10 @@ const AdditionalProperties: React.FC<SchemaProps> = ({
   }
 
   // Handle free-form objects
-  if (additionalProperties === true || isEmpty(additionalProperties)) {
+  if (
+    additionalProperties === true ||
+    Object.keys(additionalProperties).length === 0
+  ) {
     return (
       <SchemaItem
         name="property name*"
