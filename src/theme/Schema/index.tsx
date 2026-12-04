@@ -48,7 +48,7 @@ const PB_BASE = "/prisma-browser";
 // ../SchemaItem/pbQualifierMessage; every other product keeps the stock
 // upstream output, so this ejected component stays behaviour-neutral for them.
 // Apart from this hook and its two call sites below, the file is an unmodified
-// eject of docusaurus-theme-openapi-docs 0.0.0-1514. See UPSTREAM-SYNC.md.
+// eject of docusaurus-theme-openapi-docs 0.0.0-1515. See UPSTREAM-SYNC.md.
 function useQualifierMessage(): (schema?: SchemaObject) => string | undefined {
   const { pathname } = useLocation();
   return pathname.startsWith(PB_BASE)
