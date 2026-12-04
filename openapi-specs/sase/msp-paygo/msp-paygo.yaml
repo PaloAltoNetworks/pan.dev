@@ -346,6 +346,13 @@ paths:
         and SKU allocations through the upstream licensing service.
         Package types: SASE_CORE requires saseCore block, SASE_PRO requires sasePro block, PAB requires pab block, PAB_PRO requires pabPro block.
         IDP types: MSP_IDP uses the shared Cloud Identity Engine instance, TENANT_IDP provisions a dedicated CIE.
+
+        The caller must accept the [End User License Agreement](https://www.paloaltonetworks.com/content/dam/pan/en_US/assets/pdf/legal/palo-alto-networks-end-user-license-agreement-eula.pdf)
+        by sending `acceptEula: true`. When `acceptEula` is missing, `false` or `null` the call is
+        rejected with `400` / `20018 EULA_NOT_ACCEPTED`, whose detail prompts the user to accept
+        the EULA and includes its URL. Nothing is persisted and no license or workflow is started.
+        Precedence: a TSG mismatch (`403` / `20008`) is checked first, then bean validation
+        (`400` / `20003`), then the EULA. Breaking change: clients that omit `acceptEula` are now rejected.
       operationId: activateChildTenant
       security:
         - bearerAuth: []
@@ -368,6 +375,7 @@ paths:
                 summary: Activate SASE SWG Package (SASE_CORE)
                 value:
                   tsgId: '9876543210'
+                  acceptEula: true
                   packageType: SASE_CORE
                   packageId: pkg-uuid-sase-core-001
                   region: americas
@@ -399,6 +407,7 @@ paths:
                 summary: Activate SASE ENT (SASE_PRO)
                 value:
                   tsgId: '9876543211'
+                  acceptEula: true
                   packageType: SASE_PRO
                   packageId: pkg-uuid-sase-pro-001
                   region: europe
@@ -423,6 +432,7 @@ paths:
                 summary: Activate PAB
                 value:
                   tsgId: '9876543212'
+                  acceptEula: true
                   packageType: PAB
                   packageId: pkg-uuid-pab-001
                   region: apac
@@ -445,6 +455,7 @@ paths:
                 summary: Activate PAB Pro
                 value:
                   tsgId: '9876543213'
+                  acceptEula: true
                   packageType: PAB_PRO
                   packageId: pkg-uuid-pab-pro-001
                   region: americas
@@ -475,7 +486,28 @@ paths:
                 tsgId: '9876543210'
                 packageId: pkg-uuid-sase-core-001
         '400':
-          $ref: '#/components/responses/InvalidRequest'
+          description: >-
+            Invalid request payload or parameters (20003, 20005, 20007, 20017),
+            or the End User License Agreement was not accepted (20018 `EULA_NOT_ACCEPTED`).
+            Bean-validation errors are returned before the EULA error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  summary: Invalid request payload
+                  value:
+                    errorCode: 20003
+                    errorType: VALIDATION_ERROR
+                    message: Invalid request payload
+                eula_not_accepted:
+                  summary: acceptEula missing, false or null
+                  value:
+                    errorCode: 20018
+                    errorType: VALIDATION_ERROR
+                    message: End User License Agreement must be accepted
+                    detail: Please review and accept the End User License Agreement at https://www.paloaltonetworks.com/content/dam/pan/en_US/assets/pdf/legal/palo-alto-networks-end-user-license-agreement-eula.pdf and resubmit with acceptEula=true
         '403':
           $ref: '#/components/responses/TsgIdMismatch'
         '404':
@@ -1356,6 +1388,15 @@ components:
           description: Required when `packageType` is `SASE_PRO`
           allOf:
             - $ref: '#/components/schemas/SaseDetails'
+        acceptEula:
+          type: boolean
+          default: false
+          description: >-
+            Must be `true` to activate: confirms acceptance of the
+            [End User License Agreement](https://www.paloaltonetworks.com/content/dam/pan/en_US/assets/pdf/legal/palo-alto-networks-end-user-license-agreement-eula.pdf).
+            Missing, `false` or `null` returns `400` / `20018 EULA_NOT_ACCEPTED`.
+          examples:
+            - true
     IdpDetails:
       type: object
       required:
