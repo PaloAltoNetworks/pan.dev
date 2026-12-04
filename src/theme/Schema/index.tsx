@@ -31,6 +31,11 @@ import {
 import SchemaItem from "@theme/SchemaItem";
 import SchemaTabs from "@theme/SchemaTabs";
 import TabItem from "@theme/TabItem";
+import {
+  FieldAnchorLink,
+  FieldAnchorScope,
+  useFieldAnchor,
+} from "@theme/utils/fieldAnchors";
 import clsx from "clsx";
 
 import {
@@ -48,7 +53,7 @@ const PB_BASE = "/prisma-browser";
 // ../SchemaItem/pbQualifierMessage; every other product keeps the stock
 // upstream output, so this ejected component stays behaviour-neutral for them.
 // Apart from this hook and its two call sites below, the file is an unmodified
-// eject of docusaurus-theme-openapi-docs 0.0.0-1518. See UPSTREAM-SYNC.md.
+// eject of docusaurus-theme-openapi-docs 0.0.0-1519. See UPSTREAM-SYNC.md.
 function useQualifierMessage(): (schema?: SchemaObject) => string | undefined {
   const { pathname } = useLocation();
   return pathname.startsWith(PB_BASE)
@@ -77,6 +82,7 @@ interface SummaryProps {
     nullable?: boolean;
   };
   required?: boolean | string[];
+  anchorId?: string;
 }
 
 const Summary: React.FC<SummaryProps> = ({
@@ -84,6 +90,7 @@ const Summary: React.FC<SummaryProps> = ({
   schemaName,
   schema,
   required,
+  anchorId,
 }) => {
   const { deprecated, nullable } = schema;
 
@@ -105,6 +112,7 @@ const Summary: React.FC<SummaryProps> = ({
         >
           {name}
         </strong>
+        <FieldAnchorLink id={anchorId} name={name} />
         <span className="openapi-schema__name"> {schemaName}</span>
         {(isRequired || deprecated || nullable || renderBadges.length > 0) && (
           <span className="openapi-schema__divider" />
@@ -395,18 +403,23 @@ const PropertyDiscriminator: React.FC<SchemaEdgeProps> = ({
   required,
 }) => {
   const buildQualifierMessage = useQualifierMessage();
+  const anchorId = useFieldAnchor(name);
   if (!schema) {
     return null;
   }
 
   return (
     <>
-      <div className="openapi-discriminator__item openapi-schema__list-item">
+      <div
+        className="openapi-discriminator__item openapi-schema__list-item"
+        id={anchorId}
+      >
         <div>
           <span className="openapi-schema__container">
             <strong className="openapi-discriminator__name openapi-schema__property">
               {name}
             </strong>
+            <FieldAnchorLink id={anchorId} name={name} />
             {schemaName && (
               <span className="openapi-schema__name"> {schemaName}</span>
             )}
@@ -443,10 +456,12 @@ const PropertyDiscriminator: React.FC<SchemaEdgeProps> = ({
                     />
                   </div>
                 )}
-                <SchemaNode
-                  schema={discriminator.mapping[key]}
-                  schemaType={schemaType}
-                />
+                <FieldAnchorScope name={key}>
+                  <SchemaNode
+                    schema={discriminator.mapping[key]}
+                    schemaType={schemaType}
+                  />
+                </FieldAnchorScope>
               </TabItem>
             ))}
           </DiscriminatorTabs>
@@ -666,8 +681,9 @@ const SchemaNodeDetails: React.FC<SchemaEdgeProps> = ({
   const { level } = useSchemaExpansion();
   const defaultOpen = depth < level;
   const buildQualifierMessage = useQualifierMessage();
+  const anchorId = useFieldAnchor(name);
   return (
-    <SchemaItem collapsible={true}>
+    <SchemaItem collapsible={true} anchorId={anchorId}>
       <Details
         key={`level-${level}`}
         className="openapi-markdown__details"
@@ -678,6 +694,7 @@ const SchemaNodeDetails: React.FC<SchemaEdgeProps> = ({
             schemaName={schemaName}
             schema={schema}
             required={required}
+            anchorId={anchorId}
           />
         }
       >
@@ -687,11 +704,13 @@ const SchemaNodeDetails: React.FC<SchemaEdgeProps> = ({
             <MarkdownWrapper text={buildQualifierMessage(schema)} />
           )}
           <SchemaDepthProvider depth={depth + 1}>
-            <SchemaNode
-              schema={schema}
-              schemaType={schemaType}
-              schemaPath={schemaPath}
-            />
+            <FieldAnchorScope name={name}>
+              <SchemaNode
+                schema={schema}
+                schemaType={schemaType}
+                schemaPath={schemaPath}
+              />
+            </FieldAnchorScope>
           </SchemaDepthProvider>
         </div>
       </Details>
@@ -1279,15 +1298,17 @@ const SchemaNode: React.FC<SchemaProps> = ({
   ) {
     const schemaName = getSchemaName(schema);
     return (
-      <SchemaItem
-        collapsible={false}
-        name={schema.type}
-        required={Boolean(schema.required)}
-        schemaName={schemaName}
-        schema={schema}
-        discriminator={false}
-        children={null}
-      />
+      <FieldAnchorScope disabled>
+        <SchemaItem
+          collapsible={false}
+          name={schema.type}
+          required={Boolean(schema.required)}
+          schemaName={schemaName}
+          schema={schema}
+          discriminator={false}
+          children={null}
+        />
+      </FieldAnchorScope>
     );
   }
 
