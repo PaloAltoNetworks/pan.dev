@@ -931,6 +931,13 @@ html[data-theme="dark"] .markdown .theme-admonition {
 }
 /* END HEADING SCROLL MARGIN */
 
+/* API FIELD ANCHOR SCROLL MARGIN */
+/* Clears the navbar and the product bar when a URL points to an API field. */
+:is(.openapi-schema__list-item, .openapi-params__list-item)[id] {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 3.5rem);
+}
+/* END API FIELD ANCHOR SCROLL MARGIN */
+
 /* START HEADING HOVER ANCHORS */
 .markdown .hash-link {
   color: var(--ifm-color-gray-500);
@@ -1041,83 +1048,95 @@ a {
   }
 }
 
-.api-method {
-  > .menu__link {
-    align-items: center;
-    justify-content: start;
-    &::after {
-      width: 40px;
-      height: 20px;
-      font-size: 0.75rem;
-      line-height: 20px;
-      text-transform: uppercase;
-      font-weight: 600;
-      border-radius: 0.25rem;
-      align-content: start;
-      margin-left: auto;
-      text-align: right;
-      flex-shrink: 0;
-      border-color: transparent;
-    }
-  }
+/* Sidebar method pills: the docusaurus-openapi-docs demo shape (tinted pill,
+   solid on the active page) in pan.dev's method colors. */
+.api-method > .menu__link,
+.schema > .menu__link {
+  align-items: center;
+  justify-content: flex-start;
 }
-.get {
-  > .menu__link {
-    &::after {
-      content: "get";
-      color: var(--ifm-color-secondary);
-    }
-  }
+
+.api-method > .menu__link::before,
+.schema > .menu__link::before {
+  --method-color: var(--ifm-color-emphasis-600);
+  --method-on: #ffffff;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  margin-right: var(--ifm-spacing-horizontal);
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.375rem;
+  background-color: color-mix(in srgb, var(--method-color) 14%, transparent);
+  color: color-mix(
+    in srgb,
+    var(--method-color) 80%,
+    var(--ifm-font-color-base)
+  );
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
 }
-.post {
-  > .menu__link {
-    &::after {
-      content: "post";
-      color: var(--ifm-color-success);
-    }
-  }
+
+.api-method > .menu__link--active::before,
+.schema > .menu__link--active::before {
+  background-color: var(--method-color);
+  color: var(--method-on);
 }
-.delete {
-  > .menu__link {
-    &::after {
-      content: "del";
-      color: var(--ifm-color-danger);
-    }
-  }
+
+.get > .menu__link::before {
+  content: "get";
+  --method-color: var(--ifm-color-secondary);
 }
-.put {
-  > .menu__link {
-    &::after {
-      content: "put";
-      color: var(--ifm-color-info);
-    }
-  }
+.post > .menu__link::before {
+  content: "post";
+  --method-color: var(--ifm-color-success);
 }
-.patch {
-  > .menu__link {
-    &::after {
-      content: "patch";
-      color: var(--ifm-color-warning);
-    }
-  }
+.delete > .menu__link::before {
+  content: "del";
+  --method-color: var(--ifm-color-danger);
 }
-.head {
-  > .menu__link {
-    &::after {
-      content: "head";
-      color: var(--ifm-color-secondary-darkest);
-    }
-  }
+.put > .menu__link::before {
+  content: "put";
+  --method-color: var(--ifm-color-info);
+}
+.patch > .menu__link::before {
+  content: "patch";
+  --method-color: var(--ifm-color-warning);
+}
+.head > .menu__link::before {
+  content: "head";
+  --method-color: var(--ifm-color-secondary-darkest);
+}
+.query > .menu__link::before {
+  content: "query";
+}
+.options > .menu__link::before {
+  content: "opt";
+}
+.event > .menu__link::before {
+  content: "event";
+}
+.schema > .menu__link::before {
+  content: "schema";
+  width: 3.25rem;
+}
+
+html[data-theme="dark"] .get > .menu__link::before,
+html[data-theme="dark"] .patch > .menu__link::before {
+  --method-on: #18191a;
 }
 
 /* Deprecated operations. The plugin's page template adds
-   menu__list-item--deprecated to the sidebar item, but nothing styled it.
-   ::before because .api-method owns ::after for the method badge. Colors
-   match the caution admonition the plugin adds to the page. */
-.menu__list-item--deprecated > .menu__link::before {
+   menu__list-item--deprecated to the sidebar item. ::after because the
+   method pill above owns ::before. Colors match the caution admonition the
+   plugin adds to the page. */
+.menu__list-item--deprecated > .menu__link::after {
   content: "Deprecated";
   flex-shrink: 0;
-  margin-right: 6px;
+  margin-left: auto;
   padding: 1px 6px;
   border-radius: 4px;
   background-color: var(--ifm-color-warning-contrast-background);
@@ -1351,7 +1370,9 @@ html[data-theme="dark"] .DocSearch-Modal {
 /* END EDIT THIS PAGE */
 
 /* START DETAILS MARKERS */
-.theme-api-markdown > div:first-child summary::before {
+.theme-api-markdown
+  > div:first-child
+  summary:not(.openapi-page-actions__toggle)::before {
   content: "";
   background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path></svg>')
     50% / 1.2rem 1.2rem;
@@ -1402,9 +1423,8 @@ code {
    adds .pb-preview to the sidebar_class_name of an operation carrying the
    x-prisma-browser-preview marker, and writes .pb-preview-banner into its
    page. Neither class appears outside /prisma-browser.
-   The label uses ::before because .api-method already owns ::after for the
-   HTTP method badge; leading the row also keeps those badges in a column.
-   The Deprecated label uses the same ::before and wins when both apply.
+   The label uses ::after because the sidebar method pill owns ::before. The Deprecated label uses the same ::after and wins when both
+   apply.
    Colors are Core UI purple values, written out rather than read from the
    --pab-color-* tokens: those flip to dark only after hydration, while
    data-theme is set before first paint. Every text pair meets WCAG AA (4.5:1)
@@ -1436,10 +1456,10 @@ html[data-theme="dark"] {
 }
 
 .menu__list-item.pb-preview:not(.menu__list-item--deprecated)
-  > .menu__link::before {
+  > .menu__link::after {
   content: "Preview";
   flex-shrink: 0;
-  margin-right: 6px;
+  margin-left: auto;
   padding: 1px 6px;
   border-radius: 4px;
   background-color: var(--pb-preview-soft-bg);
