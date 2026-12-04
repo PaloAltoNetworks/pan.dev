@@ -48,7 +48,7 @@ const PB_BASE = "/prisma-browser";
 // ../SchemaItem/pbQualifierMessage; every other product keeps the stock
 // upstream output, so this ejected component stays behaviour-neutral for them.
 // Apart from this hook and its two call sites below, the file is an unmodified
-// eject of docusaurus-theme-openapi-docs 0.0.0-1517. See UPSTREAM-SYNC.md.
+// eject of docusaurus-theme-openapi-docs 0.0.0-1518. See UPSTREAM-SYNC.md.
 function useQualifierMessage(): (schema?: SchemaObject) => string | undefined {
   const { pathname } = useLocation();
   return pathname.startsWith(PB_BASE)
@@ -163,12 +163,6 @@ const AnyOneOf: React.FC<SchemaProps> = ({
     ? translate({ id: "theme.openapi.schemaItem.oneOf", message: "oneOf" })
     : translate({ id: "theme.openapi.schemaItem.anyOf", message: "anyOf" });
 
-  // Generate a unique ID for this anyOf/oneOf to prevent tab value collisions
-  const uniqueId = React.useMemo(
-    () => Math.random().toString(36).substring(7),
-    []
-  );
-
   // Try to get Redux dispatch - will be undefined if not inside a Provider
   let dispatch: ReturnType<typeof useTypedDispatch> | undefined;
   try {
@@ -200,11 +194,7 @@ const AnyOneOf: React.FC<SchemaProps> = ({
       <span className="badge badge--info" style={{ marginBottom: "1rem" }}>
         {type}
       </span>
-      <SchemaTabs
-        groupId={`schema-${uniqueId}`}
-        lazy
-        onChange={handleTabChange}
-      >
+      <SchemaTabs lazy onChange={handleTabChange}>
         {schema[key]?.map((anyOneSchema: any, index: number) => {
           // Use getSchemaName to include format info (e.g., "string<date-time>")
           const computedSchemaName = getSchemaName(anyOneSchema);
@@ -236,11 +226,7 @@ const AnyOneOf: React.FC<SchemaProps> = ({
 
           return (
             // @ts-ignore
-            <TabItem
-              key={index}
-              label={label}
-              value={`${uniqueId}-${index}-item`}
-            >
+            <TabItem key={index} label={label} value={`${index}-item`}>
               {anyOneSchema.description && (
                 <div style={{ marginLeft: "1rem" }}>
                   <MarkdownWrapper text={anyOneSchema.description} />
