@@ -153,6 +153,7 @@ const config = {
     },
     api: {
       layout: "modern",
+      sidebarMethodBadges: true,
       schemaExpansion: {
         enabled: true,
         default: 0,
