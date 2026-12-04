@@ -19,7 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The version src/theme/Schema/ and src/theme/SchemaItem/ were ejected from.
-const EJECTED_FROM = "0.0.0-1515";
+const EJECTED_FROM = "0.0.0-1517";
 
 const PACKAGES = [
   "docusaurus-theme-openapi-docs",
