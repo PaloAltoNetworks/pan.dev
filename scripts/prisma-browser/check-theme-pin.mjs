@@ -11,20 +11,23 @@
  * re-diffed, so the freeze cannot happen quietly. It runs as part of `yarn
  * gen-pb`, which is wired into `start` and every `build:*` target.
  *
- * When bumping the plugin: diff the upstream components against the ejects,
- * carry over any upstream change, then update EJECTED_FROM below.
+ * When bumping a package: diff the upstream files against the ejects, carry
+ * over any upstream change, then update its EJECTED_FROM entry below. Canary
+ * releases publish only the packages that changed, so the two versions can
+ * differ.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The version src/theme/Schema/ and src/theme/SchemaItem/ were ejected from.
-const EJECTED_FROM = "0.0.0-1519";
+// The version each package's files were ejected from: src/theme/Schema/ and
+// src/theme/SchemaItem/ from the theme, api-page.mustache from the plugin.
+const EJECTED_FROM = {
+  "docusaurus-theme-openapi-docs": "0.0.0-1521",
+  "docusaurus-plugin-openapi-docs": "0.0.0-1520",
+};
 
-const PACKAGES = [
-  "docusaurus-theme-openapi-docs",
-  "docusaurus-plugin-openapi-docs",
-];
+const PACKAGES = Object.keys(EJECTED_FROM);
 
 const EJECTS = [
   "src/theme/Schema/index.tsx",
@@ -59,13 +62,13 @@ for (const name of PACKAGES) {
     );
     continue;
   }
-  if (pinned !== EJECTED_FROM) {
+  if (pinned !== EJECTED_FROM[name]) {
     problems.push(
       `${name} is pinned to ${pinned}, but the ejected components and ` +
-        `copied plugin files were taken from ${EJECTED_FROM}.\n` +
+        `copied plugin files were taken from ${EJECTED_FROM[name]}.\n` +
         `  Re-diff these against ${name}@${pinned} and carry over any upstream ` +
         `change:\n${EJECTS.map((f) => `    ${f}`).join("\n")}\n` +
-        `  Then set EJECTED_FROM = "${pinned}" in ` +
+        `  Then set EJECTED_FROM["${name}"] = "${pinned}" in ` +
         `scripts/prisma-browser/check-theme-pin.mjs.`
     );
   }
@@ -94,6 +97,6 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `[check-theme-pin] OK: ${PACKAGES.join(", ")} pinned to ${EJECTED_FROM}, ` +
+  `[check-theme-pin] OK: ${PACKAGES.map((name) => `${name}@${EJECTED_FROM[name]}`).join(", ")}, ` +
     `matching the ${EJECTS.length} ejected components and copied plugin files.`
 );

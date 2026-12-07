@@ -8,19 +8,18 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { merge } from "allof-merge";
 
+import { circularName } from "../../markdown/circular";
+
 export function isCircularMarker(value: unknown): value is string {
-  return typeof value === "string" && value.startsWith("circular(");
+  return circularName(value) !== undefined;
 }
 
 /**
  * Strip `additionalProperties: false` from sibling allOf members so
  * allof-merge doesn't collapse to an unsatisfiable empty schema. See #1119.
  *
- * NOT cached: DiscriminatorNode mutates raw subschemas (deletes the
- * discriminator property from each branch to avoid duplicate rendering).
- * A WeakMap cache would return the pre-mutation deep clone on subsequent
- * mergeAllOf calls, causing deleted properties to reappear inside tab
- * content. Matches prod's per-call behavior.
+ * Not cached: every call returns a new copy. Callers memoize the merged
+ * result per schema instead (see SchemaNode and DiscriminatorNode).
  */
 function stripConflictingAdditionalProps(node: any): any {
   if (Array.isArray(node)) return node.map(stripConflictingAdditionalProps);
