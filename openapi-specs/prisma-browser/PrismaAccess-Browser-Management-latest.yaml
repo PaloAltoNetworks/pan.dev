@@ -20,6 +20,8 @@ tags:
   description: Suspend, resume, and force re-authentication for users.
 - name: User Requests
   description: Review and act on end-user access and app-login requests.
+- name: Evidence
+  description: Retrieve and download evidence.
 - name: Devices Read
   description: Look up devices known to the browser management console.
 - name: Devices Actions
@@ -116,6 +118,9 @@ x-tagGroups:
 - name: User Requests
   tags:
   - User Requests
+- name: Evidence
+  tags:
+  - Evidence
 - name: User Groups
   tags:
   - User Groups
@@ -3035,6 +3040,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnsupportedOperationResponse'
+  /seb-api/v1/configuration-management/draft/discard:
+    post:
+      operationId: DiscardDraftConfiguration
+      tags:
+      - Configuration Management
+      summary: Discard Draft
+      description: 'Discards every pending change in the tenant''s draft configuration. The draft is returned to the current
+        active version, and no new configuration version is created. This is the API equivalent of discarding all changes
+        in the console. Production is never written: the active version is untouched and its number does not advance. Pending
+        changes to External Dynamic Lists (EDLs) are kept, exactly as the console does: they are neither discarded nor counted.
+        The request takes no body; a body that is sent anyway is ignored. This operation is in preview: send the header `x-prisma-browser-preview:
+        discard-draft`, otherwise the request is rejected with 400.'
+      x-prisma-browser-preview:
+        featureName: discard-draft
+      responses:
+        '200':
+          description: All discardable pending changes were discarded. The draft now matches the active version, except for
+            any pending EDL changes, which are kept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscardDraftConfigurationResponse'
+        '400':
+          description: 'Bad request - the `x-prisma-browser-preview: discard-draft` header is missing or has another value.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestResponse'
+        '403':
+          description: Forbidden - only Admin and Talon Admin may discard the draft, as in the console. Read-only admins and
+            domain-scoped admins (for example a Security Admin) are rejected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenResponse'
+        '409':
+          description: 'Conflict - nothing was discarded. `error.code` discriminates. CONFLICT: the draft contains no pending
+            changes to discard. A draft that holds only EDL changes also counts as empty, because EDL changes are kept. PUBLISH_IN_PROGRESS:
+            another publish or draft reset holds the draft lock.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishConflictResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          description: Draft mode is not supported
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnsupportedOperationResponse'
+      parameters:
+      - name: x-prisma-browser-preview
+        in: header
+        required: true
+        description: Opts in to the `discard-draft` preview feature. Send `discard-draft`, a comma-separated list that includes
+          it, or `true` for every preview feature. Without it the request returns `400`.
+        schema:
+          type: string
+          example: discard-draft
   /seb-api/v1/configuration-management/draft/partial-publish:
     post:
       operationId: PartialPublishDraftConfiguration
@@ -3226,6 +3297,8 @@ paths:
       - $ref: '#/components/parameters/policyUserNamesFilterParameter'
       - $ref: '#/components/parameters/policyUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyUsersExplicitOnlyFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUsersFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsExplicitOnlyFilterParameter'
       - $ref: '#/components/parameters/policySignInActionFilterParameter'
@@ -3572,6 +3645,8 @@ paths:
       - $ref: '#/components/parameters/policyUserNamesFilterParameter'
       - $ref: '#/components/parameters/policyUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyUsersExplicitOnlyFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUsersFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsExplicitOnlyFilterParameter'
       - $ref: '#/components/parameters/policyControlsFilterParameter'
@@ -3688,6 +3763,8 @@ paths:
       - $ref: '#/components/parameters/policyUserNamesFilterParameter'
       - $ref: '#/components/parameters/policyUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyUsersExplicitOnlyFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUsersFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsExplicitOnlyFilterParameter'
       - $ref: '#/components/parameters/policyApplicationsFilterParameter'
@@ -4719,6 +4796,8 @@ paths:
       - $ref: '#/components/parameters/policyUserNamesFilterParameter'
       - $ref: '#/components/parameters/policyUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyUsersExplicitOnlyFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUsersFilterParameter'
+      - $ref: '#/components/parameters/policyExcludedUserGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsFilterParameter'
       - $ref: '#/components/parameters/policyDeviceGroupsExplicitOnlyFilterParameter'
       - $ref: '#/components/parameters/policyControlsFilterParameter'
@@ -6911,6 +6990,286 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+  /seb-api/v1/evidences/screenshots:
+    x-prisma-browser-preview:
+      featureName: evidences
+    get:
+      operationId: ListScreenshots
+      tags:
+      - Evidence
+      summary: List screenshots
+      parameters:
+      - name: userId
+        in: query
+        description: External user ID whose evidence should be listed.
+        required: true
+        schema:
+          type: string
+      - name: startTime
+        in: query
+        description: Start of the evidence timestamp range, inclusive.
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: endTime
+        in: query
+        description: End of the evidence timestamp range, inclusive.
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: limit
+        in: query
+        description: Number of evidence items to return.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+          default: 100
+      - name: cursor
+        in: query
+        description: An optional opaque string that defines from where to start listing.
+        required: false
+        schema:
+          type: string
+      - name: x-prisma-browser-preview
+        in: header
+        required: true
+        description: Opts in to the `evidences` preview feature. Send `evidences`, a comma-separated list that includes it,
+          or `true` for every preview feature. Without it the request returns `400`.
+        schema:
+          type: string
+          example: evidences
+      responses:
+        '200':
+          description: Evidence matching the requested user and time range.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListScreenshotsResponse'
+        '400':
+          description: Invalid request parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          description: An unexpected internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      x-prisma-browser-preview:
+        featureName: evidences
+  /seb-api/v1/evidences/recordings:
+    x-prisma-browser-preview:
+      featureName: evidences
+    get:
+      operationId: ListRecordings
+      tags:
+      - Evidence
+      summary: List recordings
+      parameters:
+      - name: userId
+        in: query
+        description: External user ID whose evidence should be listed.
+        required: true
+        schema:
+          type: string
+      - name: startTime
+        in: query
+        description: Start of the evidence timestamp range, inclusive.
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: endTime
+        in: query
+        description: End of the evidence timestamp range, inclusive. Recordings that started recently are not listed yet,
+          for up to 1 hour. Keep endTime at least 1 hour in the past to get complete results.
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: limit
+        in: query
+        description: Number of evidence items to return.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+          default: 100
+      - name: cursor
+        in: query
+        description: An optional opaque string that defines from where to start listing.
+        required: false
+        schema:
+          type: string
+      - name: x-prisma-browser-preview
+        in: header
+        required: true
+        description: Opts in to the `evidences` preview feature. Send `evidences`, a comma-separated list that includes it,
+          or `true` for every preview feature. Without it the request returns `400`.
+        schema:
+          type: string
+          example: evidences
+      responses:
+        '200':
+          description: Evidence matching the requested user and time range.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListRecordingsResponse'
+        '400':
+          description: Invalid request parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          description: An unexpected internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      x-prisma-browser-preview:
+        featureName: evidences
+  /seb-api/v1/evidences/screenshots/{eventId}/download:
+    x-prisma-browser-preview:
+      featureName: evidences
+    get:
+      operationId: DownloadScreenshotEvidence
+      tags:
+      - Evidence
+      summary: Download screenshot evidence by event ID
+      parameters:
+      - name: eventId
+        in: path
+        description: ID of the browser event the screenshot was captured for.
+        required: true
+        schema:
+          type: string
+      - name: x-prisma-browser-preview
+        in: header
+        required: true
+        description: Opts in to the `evidences` preview feature. Send `evidences`, a comma-separated list that includes it,
+          or `true` for every preview feature. Without it the request returns `400`.
+        schema:
+          type: string
+          example: evidences
+      responses:
+        '200':
+          description: Screenshot download result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadEvidenceResponse'
+        '400':
+          description: Invalid event identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestResponse'
+        '404':
+          description: No screenshot was found for the event.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          description: An unexpected internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      x-prisma-browser-preview:
+        featureName: evidences
+  /seb-api/v1/evidences/recordings/{sessionId}/download:
+    x-prisma-browser-preview:
+      featureName: evidences
+    get:
+      operationId: DownloadRecordingEvidence
+      tags:
+      - Evidence
+      summary: Download recording evidence by session ID
+      parameters:
+      - name: sessionId
+        in: path
+        description: ID of the recording session, as carried in the event's policy.evidence.videoRecordingSessionId.
+        required: true
+        schema:
+          type: string
+      - name: x-prisma-browser-preview
+        in: header
+        required: true
+        description: Opts in to the `evidences` preview feature. Send `evidences`, a comma-separated list that includes it,
+          or `true` for every preview feature. Without it the request returns `400`.
+        schema:
+          type: string
+          example: evidences
+      responses:
+        '200':
+          description: Recording download result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadEvidenceResponse'
+        '400':
+          description: Invalid session identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestResponse'
+        '404':
+          description: No recording was found for the session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundResponse'
+        '429':
+          description: 'Too many requests: the tenant hit the gateway rate limit, or has too many recording downloads pending.'
+          headers:
+            RateLimit-Limit:
+              description: The request quota for the current window (sent by the gateway).
+              required: false
+              schema:
+                type: integer
+            RateLimit-Remaining:
+              description: The number of requests remaining in the current window (sent by the gateway).
+              required: false
+              schema:
+                type: integer
+            Retry-After:
+              description: Number of seconds to wait before retrying the request (sent by the service when the download quota
+                was exceeded).
+              required: false
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/RateLimitResponse'
+                - $ref: '#/components/schemas/DownloadEvidenceRateLimitResponse'
+        '500':
+          description: An unexpected internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      x-prisma-browser-preview:
+        featureName: evidences
 components:
   parameters:
     applicationGroupIdParameter:
@@ -7297,6 +7656,35 @@ components:
         items:
           type: string
           maxLength: 64
+    policyExcludedUserGroupsFilterParameter:
+      name: excludedUserGroup
+      in: query
+      description: Filter policy rules that list the public user group ID in their excluded user groups. Repeat the parameter
+        to filter by multiple values. Combined with excludedUser as OR, and with the other filters as AND.
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 100
+        items:
+          type: string
+          maxLength: 40
+    policyExcludedUsersFilterParameter:
+      name: excludedUser
+      in: query
+      description: Filter policy rules that list the public user ID in their excluded users. Repeat the parameter to filter
+        by multiple values. Matches rules that exclude the user directly or through an excluded group the user belongs to.
+        Combined with excludedUserGroup as OR, and with the other filters as AND.
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 100
+        items:
+          type: string
+          maxLength: 40
     policyHasDlpProfileFilterParameter:
       name: hasDlpProfile
       in: query
@@ -7851,6 +8239,13 @@ components:
 
         omitted in both cases.'
       minProperties: 1
+      allOf:
+      - $ref: '#/components/schemas/AccessAndDataDataControlsBase'
+    AccessAndDataDataControlsBase:
+      title: AccessAndDataDataControlsBase
+      type: object
+      description: Access-and-data data controls. The control-set replace request uses this schema, where an empty object
+        empties a control set that no rule uses.
       additionalProperties: false
       properties:
         developerToolsOnWebPages:
@@ -11761,6 +12156,13 @@ components:
         controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted
         in both cases.
       minProperties: 1
+      allOf:
+      - $ref: '#/components/schemas/CustomizationControlsBase'
+    CustomizationControlsBase:
+      title: CustomizationControlsBase
+      type: object
+      description: Customization controls. The control-set replace request uses this schema, where an empty object empties
+        a control set that no rule uses.
       additionalProperties: false
       properties:
         adminMessages:
@@ -12721,6 +13123,36 @@ components:
       properties:
         error:
           $ref: '#/components/schemas/DevicesNotFoundError'
+    DiscardDraftConfigurationResponse:
+      description: Result of a successful discard. `discardedCount` reports how many pending changes were dropped, and `configurationVersion`
+        describes the active version the draft now matches. Pending External Dynamic List (EDL) changes are kept and are not
+        counted.
+      type: object
+      additionalProperties: false
+      required:
+      - discardedCount
+      - configurationVersion
+      properties:
+        discardedCount:
+          type: integer
+          format: int32
+          minimum: 1
+          description: The number of pending changes that were discarded.
+        configurationVersion:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - number
+          description: The active configuration version the draft now matches. Discard does not create a version, so this
+            is the version that was already active.
+          properties:
+            id:
+              $ref: '#/components/schemas/Pulid'
+            number:
+              type: integer
+              format: int32
+              description: Sequential number of the active version.
     DiskEncryptionProduct:
       title: DiskEncryptionProduct
       type: object
@@ -12897,6 +13329,63 @@ components:
       minLength: 1
       maxLength: 2048
       pattern: ^(?!(?:[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]|[Dd][Aa][Tt][Aa]|[Vv][Bb][Ss][Cc][Rr][Ii][Pp][Tt]|[Cc][Hh][Rr][Oo][Mm][Ee]|[Aa][Bb][Oo][Uu][Tt]|[Bb][Ll][Oo][Bb]):)[^\s<>\x00-\x1f\x7f]+$
+    DownloadEvidenceRateLimitError:
+      title: DownloadEvidenceRateLimitError
+      description: The tenant has exceeded the allowed number of pending recording downloads.
+      allOf:
+      - $ref: '#/components/schemas/BaseApiError'
+      - type: object
+        properties:
+          code:
+            type: string
+            enum:
+            - RATE_LIMIT_EXCEEDED
+            description: Discriminator - always "RATE_LIMIT_EXCEEDED".
+      example:
+        code: RATE_LIMIT_EXCEEDED
+        message: Too many recording downloads are pending.
+        timestamp: '2026-01-01T00:00:00Z'
+    DownloadEvidenceRateLimitResponse:
+      title: DownloadEvidenceRateLimitResponse
+      description: Error envelope returned for 429 Too Many Requests responses emitted by Evidence API.
+      type: object
+      required:
+      - error
+      additionalProperties: false
+      properties:
+        error:
+          $ref: '#/components/schemas/DownloadEvidenceRateLimitError'
+    DownloadEvidenceResponse:
+      title: DownloadEvidenceResponse
+      type: object
+      additionalProperties: false
+      required:
+      - evidenceType
+      - jobStatus
+      - downloadUrl
+      - expiresAt
+      - error
+      properties:
+        evidenceType:
+          $ref: '#/components/schemas/EvidenceType'
+        jobStatus:
+          $ref: '#/components/schemas/EvidenceJobStatus'
+        downloadUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Signed download URL. Present when the job is completed.
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Time at which the signed download URL expires.
+        error:
+          type: object
+          allOf:
+          - $ref: '#/components/schemas/EvidenceJobError'
+          nullable: true
+          description: Download error details. Present when the job status is error.
     DraftEntityTypes:
       title: DraftEntityTypes
       type: string
@@ -13388,6 +13877,86 @@ components:
         eulaId:
           type: string
           description: EULA content asset identifier. Set this value on the `eula` control's `contentId` field.
+    Evidence:
+      title: Evidence
+      type: object
+      additionalProperties: false
+      required:
+      - evidenceId
+      - type
+      - deviceId
+      - timestamp
+      - userId
+      - durationMs
+      properties:
+        evidenceId:
+          type: string
+          description: Unique evidence identifier.
+        type:
+          $ref: '#/components/schemas/EvidenceType'
+        deviceId:
+          type: string
+          description: Universal identifier of the device that produced the evidence.
+        timestamp:
+          type: string
+          format: date-time
+          description: Time at which the evidence was captured, in UTC.
+        userId:
+          type: string
+          description: External identifier of the user associated with the evidence.
+        durationMs:
+          type: integer
+          format: int64
+          nullable: true
+          description: Recording duration in milliseconds. Null for screenshots.
+    EvidenceJobError:
+      title: EvidenceJobError
+      description: Why the evidence download job failed. Present when jobStatus is error.
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - timestamp
+      properties:
+        code:
+          type: string
+          description: Machine-readable error code.
+        message:
+          type: string
+          description: Human-readable error description.
+        timestamp:
+          type: string
+          format: date-time
+          description: Time at which the error occurred.
+    EvidenceJobStatus:
+      title: EvidenceJobStatus
+      type: string
+      enum:
+      - completed
+      - in_progress
+      - error
+    EvidencePageInfo:
+      title: EvidencePageInfo
+      type: object
+      additionalProperties: false
+      required:
+      - hasNextPage
+      - cursor
+      properties:
+        hasNextPage:
+          type: boolean
+          description: Whether another page of evidence is available.
+        cursor:
+          type: string
+          nullable: true
+          description: Opaque cursor to pass unchanged when requesting the next page.
+    EvidenceType:
+      title: EvidenceType
+      type: string
+      enum:
+      - screenshot
+      - recording
     ExtensionForceInstallControl:
       title: ExtensionForceInstallControl
       type: object
@@ -14871,6 +15440,34 @@ components:
           items:
             $ref: '#/components/schemas/LinuxVersion'
           description: List of specific Linux distributions and versions to check for
+    ListRecordingsResponse:
+      title: ListRecordingsResponse
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - pageInfo
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        pageInfo:
+          $ref: '#/components/schemas/EvidencePageInfo'
+    ListScreenshotsResponse:
+      title: ListScreenshotsResponse
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - pageInfo
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        pageInfo:
+          $ref: '#/components/schemas/EvidencePageInfo'
     LivePageScanningControl:
       title: LivePageScanningControl
       type: object
@@ -18030,10 +18627,10 @@ components:
 
         Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that
         sets this control is rejected with a 400 error saying typingGuard requires an on-device data profile, whatever the
-        action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is not
-        compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant''s default (baseline) rule,
-        which accepts it with action disable and no data profile, and a rule that already stores the control with the same
-        action and an unchanged data profile.'
+        action. With a cloud-assisted data profile it is rejected with a 400 error saying typingGuard is not supported with
+        a cloud-assisted data profile. dlp.bypassProfileValidation changes neither. The exceptions are the tenant''s default
+        (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores the control
+        with the same action and an unchanged data profile.'
       nullable: true
       additionalProperties: false
       required:
@@ -18267,6 +18864,13 @@ components:
         controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted
         in both cases.
       minProperties: 1
+      allOf:
+      - $ref: '#/components/schemas/SecurityControlsBase'
+    SecurityControlsBase:
+      title: SecurityControlsBase
+      type: object
+      description: Security controls. The control-set replace request uses this schema, where an empty object empties a control
+        set that no rule uses.
       additionalProperties: false
       properties:
         developerToolsForExtensions:
@@ -19770,10 +20374,10 @@ components:
 
         Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that
         sets this control is rejected with a 400 error saying webpageDataMasking requires an on-device data profile, whatever
-        the action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is
-        not compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant''s default (baseline) rule,
-        which accepts it with action disable and no data profile, and a rule that already stores the control with the same
-        action and an unchanged data profile.'
+        the action. With a cloud-assisted data profile it is rejected with a 400 error saying webpageDataMasking is not supported
+        with a cloud-assisted data profile. dlp.bypassProfileValidation changes neither. The exceptions are the tenant''s
+        default (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores
+        the control with the same action and an unchanged data profile.'
       nullable: true
       additionalProperties: false
       required:
