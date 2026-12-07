@@ -1593,7 +1593,7 @@ These APIs are used for managing Prisma SD-WAN configuration.
 
 </details>
 
-See [SD-WAN Legacy APIs](/sdwan/api/legacy/open_api_legacy/) for full details.
+See [SD-WAN Legacy APIs](/sdwan/api/legacy/) for full details.
 
 ---
 
@@ -3167,7 +3167,7 @@ These APIs are used for managing Prisma SD-WAN configuration.
 
 </details>
 
-See [SD-WAN Unified APIs](/sdwan/api/unified/open_api_unified/) for full details.
+See [SD-WAN Unified APIs](/sdwan/api/) for full details.
 
 ## November 2026
 
