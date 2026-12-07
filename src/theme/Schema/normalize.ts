@@ -8,7 +8,7 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { merge } from "allof-merge";
 
-import { circularName } from "../../markdown/circular";
+import { circularName } from "docusaurus-theme-openapi-docs/lib/markdown/circular";
 
 export function isCircularMarker(value: unknown): value is string {
   return circularName(value) !== undefined;
