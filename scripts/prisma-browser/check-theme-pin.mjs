@@ -23,8 +23,8 @@ import { fileURLToPath } from "node:url";
 // The version each package's files were ejected from: src/theme/Schema/ and
 // src/theme/SchemaItem/ from the theme, api-page.mustache from the plugin.
 const EJECTED_FROM = {
-  "docusaurus-theme-openapi-docs": "0.0.0-1521",
-  "docusaurus-plugin-openapi-docs": "0.0.0-1520",
+  "docusaurus-theme-openapi-docs": "0.0.0-1522",
+  "docusaurus-plugin-openapi-docs": "0.0.0-1522",
 };
 
 const PACKAGES = Object.keys(EJECTED_FROM);

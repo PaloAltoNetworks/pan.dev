@@ -55,7 +55,7 @@ const PB_BASE = "/prisma-browser";
 // ../SchemaItem/pbQualifierMessage; every other product keeps the stock
 // upstream output, so this ejected component stays behaviour-neutral for them.
 // Apart from this hook and its two call sites below, the file is an unmodified
-// eject of docusaurus-theme-openapi-docs 0.0.0-1521. See UPSTREAM-SYNC.md.
+// eject of docusaurus-theme-openapi-docs 0.0.0-1522. See UPSTREAM-SYNC.md.
 function useQualifierMessage(): (schema?: SchemaObject) => string | undefined {
   const { pathname } = useLocation();
   return pathname.startsWith(PB_BASE)
@@ -161,6 +161,59 @@ interface SchemaProps {
   schemaPath?: string;
 }
 
+/** True for a schema that describes an object, not a primitive value. */
+function isObjectLike(schema: any): boolean {
+  const { type } = schema;
+  if (type === undefined) {
+    return (
+      schema.properties !== undefined ||
+      (schema.enum === undefined && schema.const === undefined)
+    );
+  }
+  return (
+    type === "object" ||
+    (Array.isArray(type) && type.includes("object")) ||
+    schema.properties !== undefined
+  );
+}
+
+/**
+ * True for an object member with a discriminator mapping that no other
+ * AnyOneOf block renders as a discriminator.
+ */
+function needsDiscriminator(member: any): boolean {
+  if (
+    !member ||
+    typeof member !== "object" ||
+    !member.discriminator ||
+    member.items ||
+    member.allOf ||
+    member.oneOf ||
+    member.anyOf ||
+    member.const !== undefined ||
+    member.enum !== undefined ||
+    isPrimitive(member) ||
+    !isObjectLike(member)
+  ) {
+    return false;
+  }
+  if (member.properties) {
+    return member.type !== undefined && member.type !== "object";
+  }
+  return Object.keys(member.discriminator.mapping ?? {}).length > 0;
+}
+
+const CircularMarker: React.FC<{ marker: string }> = ({ marker }) => (
+  <SchemaItem
+    collapsible={false}
+    name={undefined}
+    schemaName={marker}
+    schema={marker as any}
+    discriminator={false}
+    children={null}
+  />
+);
+
 const AnyOneOf: React.FC<SchemaProps> = ({
   schema,
   schemaType,
@@ -233,6 +286,7 @@ const AnyOneOf: React.FC<SchemaProps> = ({
           const childSchemaPath = schemaPath
             ? `${schemaPath}.${index}`
             : undefined;
+          const discriminatorOnly = needsDiscriminator(anyOneSchema);
 
           return (
             // @ts-ignore
@@ -254,8 +308,23 @@ const AnyOneOf: React.FC<SchemaProps> = ({
                 />
               )}
 
+              {/* A cut cycle shows its marker */}
+              {isCircularMarker(anyOneSchema) && (
+                <CircularMarker marker={anyOneSchema} />
+              )}
+
+              {/* An object member that the blocks below cannot show renders its discriminator */}
+              {discriminatorOnly && (
+                <SchemaNode
+                  schema={anyOneSchema}
+                  schemaType={schemaType}
+                  schemaPath={childSchemaPath}
+                />
+              )}
+
               {/* Handle empty object as a primitive type */}
               {anyOneSchema.type === "object" &&
+                !discriminatorOnly &&
                 !anyOneSchema.properties &&
                 !anyOneSchema.additionalProperties &&
                 !anyOneSchema.allOf &&
@@ -300,21 +369,9 @@ const AnyOneOf: React.FC<SchemaProps> = ({
                     schemaType={schemaType}
                   />
                 )}
-              {anyOneSchema.allOf && (
-                <SchemaNode
-                  schema={anyOneSchema}
-                  schemaType={schemaType}
-                  schemaPath={childSchemaPath}
-                />
-              )}
-              {anyOneSchema.oneOf && (
-                <SchemaNode
-                  schema={anyOneSchema}
-                  schemaType={schemaType}
-                  schemaPath={childSchemaPath}
-                />
-              )}
-              {anyOneSchema.anyOf && (
+              {(anyOneSchema.allOf ||
+                anyOneSchema.oneOf ||
+                anyOneSchema.anyOf) && (
                 <SchemaNode
                   schema={anyOneSchema}
                   schemaType={schemaType}
@@ -1246,12 +1303,12 @@ const SchemaNode: React.FC<SchemaProps> = ({
   schemaPath,
 }) => {
   const schema = useMemo(() => normalizeSchema(rawSchema), [rawSchema]);
-  // Resolve discriminator recursively so nested oneOf/anyOf/allOf compositions
-  // can still render discriminator tabs. Cached via getDiscriminator so per-
+  // Resolve the discriminator through allOf members, so a schema that extends
+  // a base still renders discriminator tabs. Cached via getDiscriminator so per-
   // render cost is O(1) amortized (see #1525). The host merges its allOf, so
   // the fields of every member show.
   const discriminatorHost = useMemo(() => {
-    const discriminator = schema.discriminator ?? getDiscriminator(schema);
+    const discriminator = getDiscriminator(schema);
     if (!discriminator) {
       return undefined;
     }
@@ -1275,6 +1332,10 @@ const SchemaNode: React.FC<SchemaProps> = ({
     }
     return { ...host, discriminator: host.discriminator ?? discriminator };
   }, [schema]);
+
+  if (isCircularMarker(schema)) {
+    return <CircularMarker marker={schema} />;
+  }
 
   if (
     (schemaType === "request" && schema.readOnly) ||
