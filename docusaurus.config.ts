@@ -445,6 +445,11 @@ const config = {
             outputDir: "products/scm/api/config/sase/setup/device-onboarding",
             sidebarOptions: { groupPathsBy: "tag" },
           },
+          "config-sase-setup-software-update": {
+            specPath: "openapi-specs/scm/config/sase/setup/software-update",
+            outputDir: "products/scm/api/config/sase/setup/software-update",
+            sidebarOptions: { groupPathsBy: "tag" },
+          },
           "config-sase-deployment": {
             specPath: "openapi-specs/scm/config/sase/deployment",
             outputDir: "products/scm/api/config/sase/deployment",
@@ -511,6 +516,11 @@ const config = {
             outputDir: "products/scm/api/config/ngfw/setup/device-onboarding",
             sidebarOptions: { groupPathsBy: "tag" },
           },
+          "config-ngfw-setup-software-update": {
+            specPath: "openapi-specs/scm/config/ngfw/setup/software-update",
+            outputDir: "products/scm/api/config/ngfw/setup/software-update",
+            sidebarOptions: { groupPathsBy: "tag" },
+          },
           "config-ngfw-identity": {
             specPath: "openapi-specs/scm/config/ngfw/identity",
             outputDir: "products/scm/api/config/ngfw/identity",
@@ -565,6 +575,11 @@ const config = {
           "config-cloudngfw-setup-device-onboarding": {
             specPath: "openapi-specs/scm/config/cloudngfw/setup/device-onboarding",
             outputDir: "products/scm/api/config/cloudngfw/setup/device-onboarding",
+            sidebarOptions: { groupPathsBy: "tag" },
+          },
+          "config-cloudngfw-setup-software-update": {
+            specPath: "openapi-specs/scm/config/cloudngfw/setup/software-update",
+            outputDir: "products/scm/api/config/cloudngfw/setup/software-update",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-cloudngfw-identity": {
