@@ -80,7 +80,7 @@ New Software Update APIs for SASE, NGFW, and Cloud NGFW configurations. Use thes
 
 </details>
 
-See [Software Update APIs](/scm/api/config/sase/setup/software-update/) for full details.
+See [Software Update APIs](/scm/api/config/sase/setup/software-update/software-update/) for full details.
 
 ---
 
@@ -139,7 +139,7 @@ See [Config Cleanup APIs](/scm/api/config/posture-management/config-cleanup/conf
 
 Additional endpoint and schema updates.
 
-See [Setup APIs](/scm/api/config/sase/setup/software-update/) for full details.
+See [Setup APIs](/scm/api/config/sase/setup/software-update/software-update/) for full details.
 
 ## September 2026
 
