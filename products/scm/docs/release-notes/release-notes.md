@@ -65,20 +65,22 @@ If your integration references the previous hyphenated property names in Zone Pr
 
 ### Strata Cloud Manager — Software Update (New)
 
-New Software Update APIs for SASE, NGFW, and Cloud NGFW configurations. Use these APIs to retrieve software update schedules and status for managed devices.
+New Software Update APIs for SASE, NGFW, and Cloud NGFW configurations. Use these APIs to create, list, retrieve, and delete adhoc software update schedules, and to check software update status for managed devices.
 
-<details><summary>View endpoints (4)</summary>
+<details><summary>View endpoints (6)</summary>
 
 | Method | Endpoint | Description |
 | ------ | -------- | ----------- |
 | GET | `/schedules` | List software update schedules |
+| POST | `/schedules` | Create software update schedule |
 | GET | `/schedules/{id}` | Get software update schedule by ID |
+| DELETE | `/schedules/{id}` | Delete software update schedule |
 | GET | `/status` | List software update status |
 | GET | `/status/{id}` | Get software update status by ID |
 
 </details>
 
-See [Software Update APIs](/scm/api/config/sase/setup/) for full details.
+See [Software Update APIs](/scm/api/config/sase/setup/software-update/) for full details.
 
 ---
 
