@@ -41,6 +41,14 @@ See [NGTS TLS Protect Cloud APIs](/scm/api/config/ngts/ngts-api/) for full detai
 
 See [Adnsr APIs](/scm/api/config/adnsr/advanced-dns-security-resolver-configuration/) for full details.
 
+---
+
+### Strata Cloud Manager — Settings (Updated)
+
+Additional endpoint and schema updates.
+
+See [Settings APIs](/scm/api/config/ngfw/device/device-settings/) for full details.
+
 ## October 2026
 
 ### CloudNGFW, NGFW, SASE — Security Services (Updated)
