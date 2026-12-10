@@ -1,4 +1,5 @@
 import tailwindPlugin from "./plugins/tailwind-config.cjs";
+import { withSpecDownloads } from "./docusaurus-plugin-openapi-specs/index.js";
 
 /**
  * Copyright (c) 2017-present, Facebook, Inc.
@@ -299,8 +300,9 @@ const config = {
           copyright: `Copyright © ${new Date().getFullYear()} Palo Alto Networks, Inc.`,
           language: "en",
           // Emit a description that reads cleanly in Slack/Teams/readers (which
-          // strip HTML and collapse whitespace): summary, one line per change
-          // type, then a link back to the full on-site release note.
+          // strip HTML and collapse whitespace): summary, one paragraph per
+          // change prefixed with its type, then a link back to the full on-site
+          // release note.
           createFeedItems: async ({
             blogPosts,
             defaultCreateFeedItems,
@@ -345,8 +347,8 @@ const config = {
                 const texts = changes
                   .filter((c) => c.type === t)
                   .map((c) => stripHtml(c.text));
-                if (texts.length) {
-                  parts.push(`<p>${esc(`${TYPE_LABEL[t]}: ${texts.join("; ")}`)}</p>`);
+                for (const text of texts) {
+                  parts.push(`<p>${esc(`${TYPE_LABEL[t]}: ${text}`)}</p>`);
                 }
               }
               // Link back to the release notes list page (not the individual
@@ -740,7 +742,7 @@ const config = {
             sidebarOptions: { groupPathsBy: "tag" },
           },
           ngts: {
-            specPath: "openapi-specs/scm/config/ngts/tlsprotect-cloud.json",
+            specPath: "openapi-specs/scm/config/ngts/tlsprotect-cloud.yaml",
             outputDir: "products/scm/api/config/ngts",
             sidebarOptions: { groupPathsBy: "tag" },
           },
@@ -913,8 +915,8 @@ const config = {
             specPath: "openapi-specs/compute",
             outputDir: "products/compute/api",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
-            version: "34.04",
-            label: "v34.04",
+            version: "34.05",
+            label: "v34.05",
             showExtensions: true,
             hideSendButton: true,
             baseUrl: "/compute/api/",
@@ -982,6 +984,13 @@ const config = {
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/34-03/",
           },
+          compute_3404: {
+            specPath: "openapi-specs/compute/34-04",
+            outputDir: "products/compute/api/34-04",
+            showExtensions: true,
+            sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
+            baseUrl: "/compute/api/34-04/",
+          },
         },
       },
     ],
@@ -1007,6 +1016,7 @@ const config = {
         storageKey: "cookie-consent-preferences",
       },
     ],
+    require.resolve("./docusaurus-plugin-openapi-specs/index.js"),
     tailwindPlugin,
   ],
   stylesheets: [
@@ -1063,6 +1073,10 @@ async function createConfig() {
     }
     docsPlugin[1]["include"] = docsPluginInclude(filters);
   }
+  await withSpecDownloads(config.plugins, {
+    siteDir: __dirname,
+    baseUrl: config.baseUrl,
+  });
   return config;
 }
 
