@@ -25,7 +25,7 @@ See [NGTS TLS Protect Cloud APIs](/scm/api/config/ngts/ngts-api/) for full detai
 
 ### Strata Cloud Manager — Identity (Updated)
 
-2 new endpoints.
+7 new endpoints.
 
 <details><summary>View endpoints (7)</summary>
 
