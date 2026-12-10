@@ -33,6 +33,10 @@ The following are the API endpoints based on the regions you selected while crea
 - EU (Germany): https://service-de.api.aisecurity.paloaltonetworks.com
 - IN: https://service-in.api.aisecurity.paloaltonetworks.com
 - SG: https://service-sg.api.aisecurity.paloaltonetworks.com
+- NL: https://service-nl.api.aisecurity.paloaltonetworks.com
+- JP: https://service-jp.api.aisecurity.paloaltonetworks.com
+- GB (UK): https://service-gb.api.aisecurity.paloaltonetworks.com
+- FedRAMP Moderate: https://service-frmod.api.aisecurity.paloaltonetworks.com
 
 ## Prerequisites
 
