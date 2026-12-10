@@ -13,6 +13,57 @@ keywords:
 
 These release notes identify API changes made for the various Strata Cloud Manager services.
 
+## December 2026
+
+### Strata Cloud Manager — Prisma Access Agent (New)
+
+These APIs are used for defining and managing Prisma Access Agent services within Strata Cloud Manager.
+
+<details><summary>View endpoints (36)</summary>
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/authentication-profiles` | List authentication profiles |
+| POST | `/authentication-profiles` | Create an authentication profile |
+| GET | `/authentication-profiles/{id}` | Get an authentication profile |
+| PUT | `/authentication-profiles/{id}` | Update an authentication profile |
+| DELETE | `/authentication-profiles/{id}` | Delete an authentication profile |
+| POST | `/config-versions/candidate:push` | Push the candidate configuration |
+| GET | `/infrastructure-settings` | List Prisma Access Agent infrastructure settings |
+| POST | `/infrastructure-settings` | Create agent infrastructure settings |
+| PUT | `/infrastructure-settings` | Update agent infrastructure settings |
+| DELETE | `/infrastructure-settings` | Delete agent infrastructure settings |
+| GET | `/jobs` | List jobs |
+| GET | `/jobs/{id}` | Get a job |
+| GET | `/locations` | List Prisma Access Agent locations |
+| PUT | `/locations` | Select a Prisma Access Agent location |
+| GET | `/prisma-agent-app-settings` | List agent app settings |
+| POST | `/prisma-agent-app-settings` | Create agent app settings |
+| GET | `/prisma-agent-app-settings/{id}` | Get agent app settings by ID |
+| PUT | `/prisma-agent-app-settings/{id}` | Update agent app settings |
+| DELETE | `/prisma-agent-app-settings/{id}` | Delete agent app settings |
+| GET | `/prisma-agent-client-authentications` | List client authentications |
+| POST | `/prisma-agent-client-authentications` | Create a client authentication |
+| GET | `/prisma-agent-client-authentications/{id}` | Get a client authentication by ID |
+| PUT | `/prisma-agent-client-authentications/{id}` | Update a client authentication |
+| DELETE | `/prisma-agent-client-authentications/{id}` | Delete a client authentication |
+| POST | `/prisma-agent-client-authentications/{id}:move` | Move a client authentication |
+| GET | `/prisma-agent-enablement` | Get Prisma Access Agent enablement |
+| POST | `/prisma-agent-enablement` | Create Prisma Access Agent enablement |
+| GET | `/prisma-agent-global-settings` | Get Prisma Access Agent global settings |
+| POST | `/prisma-agent-global-settings` | Create Prisma Access Agent global settings |
+| PUT | `/prisma-agent-global-settings` | Update Prisma Access Agent global settings |
+| GET | `/prisma-agent-settings` | Get Prisma Access Agent settings |
+| POST | `/prisma-agent-settings` | Create Prisma Access Agent settings |
+| PUT | `/prisma-agent-settings` | Update Prisma Access Agent settings |
+| GET | `/prisma-agent-token-lifetime` | Get Prisma Access Agent token lifetime |
+| POST | `/prisma-agent-token-lifetime` | Create Prisma Access Agent token lifetime |
+| PUT | `/prisma-agent-token-lifetime` | Update Prisma Access Agent token lifetime |
+
+</details>
+
+See [Prisma Access Agent APIs](/scm/api/config/prisma-access-agent/agent-configuration/) for full details.
+
 ## November 2026
 
 ### Strata Cloud Manager — Ngts (Updated)

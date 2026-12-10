@@ -510,6 +510,18 @@ module.exports = {
         require("./api/config/secure_agentless_access/sidebar"),
       ],
     },
+    {
+      type: "category",
+      label: "Prisma Access Agent",
+      collapsed: true,
+      items: [
+        {
+          type: "doc",
+          id: "scm/api/config/prisma-access-agent/introduction",
+        },
+        require("./api/config/prisma-access-agent/sidebar"),
+      ],
+    },
   ],
   scmauth: ["scm/api/auth/auth-api", require("./api/auth/sidebar")],
   scmiam: ["scm/api/iam/iam-api", require("./api/iam/sidebar")],

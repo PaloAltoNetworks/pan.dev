@@ -393,6 +393,12 @@ const config = {
         id: "default",
         docsPluginId: "default",
         config: {
+          prismaaccessagent: {
+            specPath: "openapi-specs/scm/config/prisma-access-agent",
+            outputDir: "products/scm/api/config/prisma-access-agent",
+            proxy: "https://cors.pan.dev",
+            sidebarOptions: { groupPathsBy: "tag" },
+          },
           secure_agentless_access: {
             specPath: "openapi-specs/scm/config/secure_agentless_access",
             outputDir: "products/scm/api/config/secure_agentless_access",
