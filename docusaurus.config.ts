@@ -152,6 +152,7 @@ const config = {
       },
     },
     api: {
+      layout: "modern",
       schemaExpansion: {
         enabled: true,
         default: 0,
