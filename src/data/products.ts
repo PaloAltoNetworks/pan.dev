@@ -283,6 +283,7 @@ export const MENU_GROUPS: MenuGroup[] = [
           },
           { label: "Prisma SD-WAN", to: "/sdwan/api/" },
           { label: "Aggregate Monitoring", to: "/sase/api/mt-monitor/" },
+          { label: "Multitenant Monitoring", to: "/sase/api/mt-monitoring/" },
           {
             label: "Multitenant Notifications",
             to: "/sase/api/mt-notifications/",

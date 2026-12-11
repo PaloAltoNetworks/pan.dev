@@ -294,6 +294,10 @@ module.exports = {
     "sase/api/mt-monitor/msp-api",
     require("./api/mt-monitor/sidebar"),
   ],
+  sasemtmonitoring: [
+    "sase/api/mt-monitoring/mt-monitoring-api",
+    require("./api/mt-monitoring/sidebar"),
+  ],
   sasemtnotify: [
     "sase/api/mt-notifications/notifications-api",
     require("./api/mt-notifications/sidebar"),

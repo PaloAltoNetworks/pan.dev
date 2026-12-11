@@ -18,6 +18,51 @@ These release notes identify API changes made for the various SASE services.
 
 ## December 2026
 
+### Multitenant Monitoring — Multitenant Monitoring APIs v2.0 (New)
+
+Retrieve monitoring data across your tenants, including threats, service connectivity, incidents, Prisma Access Browser activity, license usage, and tenant support information.
+
+<details><summary>View all endpoints (30)</summary>
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| POST | `/api/mt/monitoring/v2/threats/threats_by_category` | Get Threats by Category |
+| POST | `/api/mt/monitoring/v2/threats/threats_by_severity` | Get Threats by Severity |
+| POST | `/api/mt/monitoring/v2/threats/threat_count` | Get Threat Count |
+| POST | `/api/mt/monitoring/v2/threats/threat_count_histogram` | Get Threat Count Histogram |
+| POST | `/api/mt/monitoring/v2/threats/threat_count_ai_security_addon` | Get AI Security Threat Count |
+| POST | `/api/mt/monitoring/v2/threats/add-on/{requestType}` | Get Add-On Threat Metrics |
+| POST | `/api/mt/monitoring/v2/service-connectivity/status` | Get Service Connectivity Status |
+| POST | `/api/mt/monitoring/v2/incidents` | Get Incidents |
+| POST | `/api/mt/monitoring/v2/incidents/tenants` | Get Top Tenants by Incidents |
+| POST | `/api/mt/monitoring/v2/incidents/count` | Get Incident Count by Severity |
+| POST | `/api/mt/monitoring/v2/incidents/trend/open` | Get Open Incident Trend |
+| POST | `/api/mt/monitoring/v2/incidents/trend/cleared` | Get Cleared Incident Trend |
+| POST | `/api/mt/monitoring/v2/incidents/impactedList` | Get Impacted Objects List |
+| POST | `/api/mt/monitoring/v2/prisma-browser/blocked-events` | Get Prisma Browser Blocked Events |
+| POST | `/api/mt/monitoring/v2/prisma-browser/metrics-analyzed` | Get Prisma Browser Metrics Analyzed |
+| POST | `/api/mt/monitoring/v2/prisma-browser/threat-summary` | Get Prisma Browser Threat Summary by Tenant |
+| GET | `/api/mt/monitoring/v2/prisma-browser/idp` | Get IdP Information |
+| POST | `/api/mt/monitoring/v2/prisma-browser/active-count` | Get Active User and Device Count |
+| POST | `/api/mt/monitoring/v2/prisma-browser/incident` | Get Incident Count by Category |
+| POST | `/api/mt/monitoring/v2/prisma-browser/incident-summary` | Get Incident Summary |
+| POST | `/api/mt/monitoring/v2/prisma-browser/total-count` | Get Total Event and Tenant Count |
+| GET | `/api/mt/monitoring/v2/license/{product}/summary` | Get License Summary |
+| GET | `/api/mt/monitoring/v2/license/services/summary` | Get Services Summary |
+| GET | `/api/mt/monitoring/v2/license/{product}/details` | Get License Details |
+| GET | `/api/mt/monitoring/v2/license/subscription-status` | Get Subscription Status |
+| GET | `/api/mt/monitoring/v2/license/addons/summary` | Get Add-ons Summary |
+| GET | `/api/mt/monitoring/v2/license/security-addons/summary` | Get Security Add-ons Summary |
+| GET | `/api/mt/monitoring/v2/license/trend/services` | Get License Trend By Services |
+| GET | `/api/mt/monitoring/v2/license/trend/services/add-ons` | Get License Trend By Add-Ons |
+| GET | `/api/mt/monitoring/v2/tenant/support-info` | Get Tenant Support Info |
+
+</details>
+
+See [Multitenant Monitoring APIs](/sase/api/mt-monitoring/) for full details.
+
+---
+
 ### Prisma SASE — SD-WAN Legacy (New)
 
 These APIs are used for managing Prisma SD-WAN configuration.
