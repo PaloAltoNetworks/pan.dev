@@ -279,6 +279,11 @@ export default function SCMLandingPage() {
           icon: "api-doc",
         },
         {
+          to: "sase/api/mt-monitoring",
+          label: "Multitenant Monitoring",
+          icon: "api-doc",
+        },
+        {
           to: "sase/api/mt-notifications",
           label: "Multitenant Notifications",
           icon: "api-doc",

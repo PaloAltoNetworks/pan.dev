@@ -649,6 +649,11 @@ const config = {
             outputDir: "products/sase/api/mt-monitor",
             sidebarOptions: { groupPathsBy: "tag" },
           },
+          mtmonitoring: {
+            specPath: "openapi-specs/sase/mt-monitoring",
+            outputDir: "products/sase/api/mt-monitoring",
+            sidebarOptions: { groupPathsBy: "tag" },
+          },
           mtnotifications: {
             specPath: "openapi-specs/sase/mt-notifications",
             outputDir: "products/sase/api/mt-notifications",
