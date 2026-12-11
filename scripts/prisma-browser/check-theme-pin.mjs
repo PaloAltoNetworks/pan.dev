@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 // The version api-page.mustache was copied from.
 const EJECTED_FROM = {
-  "docusaurus-plugin-openapi-docs": "0.0.0-1542",
+  "docusaurus-plugin-openapi-docs": "5.3.0",
 };
 
 const PACKAGES = Object.keys(EJECTED_FROM);
