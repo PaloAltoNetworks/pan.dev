@@ -258,6 +258,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BadRequestResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenResponse'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -286,6 +292,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenResponse'
         '404':
           description: User not found
           content:
@@ -566,6 +578,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BadRequestResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenResponse'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -594,6 +612,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Device'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenResponse'
         '404':
           description: Device not found
           content:
@@ -3004,6 +3028,12 @@ paths:
                   type: string
                   description: Provide description to describe this version
                   maxLength: 255
+                draftUpdateTime:
+                  type: string
+                  format: date-time
+                  description: The draft update time the caller reviewed, as returned in `draftUpdateTime` by List Pending
+                    Changes. If the draft changed after it, nothing is published and the request fails with 409 DRAFT_CHANGED.
+                    When omitted, the draft is published as it is, without this check.
       responses:
         '201':
           description: Active version was created successfully
@@ -3021,7 +3051,8 @@ paths:
                 $ref: '#/components/schemas/ForbiddenResponse'
         '409':
           description: 'Conflict - no Active version was created. `error.code` discriminates. CONFLICT: the draft contains
-            no changes. PUBLISH_IN_PROGRESS: another publish or draft reset holds the draft lock, so nothing was published.'
+            no changes. PUBLISH_IN_PROGRESS: another publish or draft reset holds the draft lock, so nothing was published.
+            DRAFT_CHANGED: the draft changed after the given draftUpdateTime, so nothing was published.'
           content:
             application/json:
               schema:
@@ -3082,7 +3113,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PublishConflictResponse'
+                $ref: '#/components/schemas/DiscardConflictResponse'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -3112,11 +3143,30 @@ paths:
       tags:
       - Configuration Management
       summary: Partial Publish Draft
-      description: 'Partially publishes the tenant''s draft configuration. Only the pending changes for the non-policy entities
-        named in `entityIds` are promoted to a new active version; everything else stays in the draft. The request must include
-        at least one publishable field (currently `entityIds`); a body that only carries `description` is rejected with a
-        400. This operation is in preview: send the header `x-prisma-browser-preview: partial-publish`, otherwise the request
-        is rejected with 400.'
+      description: 'Partially publishes the tenant''s draft configuration. Only the pending changes for the entities named
+        in `entityIds` are promoted to a new active version; everything else stays in the draft. When policy partial publish
+        is enabled for the tenant, new, changed and deleted policy rules can be selected: a new rule goes live between its
+        draft neighbours, which must be next to each other in production apart from rules that moved to another list in the
+        draft (otherwise 409 POSITION_NOT_CLEAR), a changed rule goes live in its production position, and a deleted rule
+        is removed (404 if it is still in the draft or already gone from production). A new section goes live at its draft
+        position like a new rule, holding the new rules selected with it (if none are, it goes live empty); a new rule in
+        a new section that is not selected too returns 409 CONFLICT. A changed section (e.g. renamed) goes live in its production
+        position, keeping its production members. A deleted section is removed. Its rules that the draft moved to the top
+        level (the section was deleted without its rules) and are not selected take the section''s place in their production
+        order, keeping their production content; a later move of those rules in the draft stays pending unless a published
+        range repositions it. A selected one goes live at its draft position like a new rule (otherwise 409 POSITION_NOT_CLEAR
+        names it). The deletions of its rules deleted in the draft must be published with it, otherwise 409 CONFLICT names
+        those rules (a rule moved into another section must be selected too, or it blocks the delete). When rules or sections
+        are reordered, the entries whose order changed together form an impacted range, worked out per list (the top level,
+        and each section), including the rules created or deleted between its ends. A range goes live whole, in draft order:
+        every entry of it that has a pending change must be selected, otherwise 409 POSITION_NOT_CLEAR lists the missing ones
+        for the first range the selection cuts and names the moved rule or section. Entries of a range with no pending change
+        of their own are repositioned without being selected, and `publishedEntityIds` lists only the selected entities. A
+        moved section carries its rules with it. A rule moved into, out of, or between sections leaves its old list without
+        blocking it, and enters its new list like a new rule, or as part of a range there. The request must include at least
+        one publishable field (currently `entityIds`); a body that only carries `description` is rejected with a 400. This
+        operation is in preview: send the header `x-prisma-browser-preview: partial-publish`, otherwise the request is rejected
+        with 400.'
       x-prisma-browser-preview:
         featureName: partial-publish
       requestBody:
@@ -3140,7 +3190,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/BadRequestResponse'
         '403':
-          description: Forbidden - the caller lacks permission to publish configuration changes (e.g. a read-only admin).
+          description: Forbidden - the caller lacks permission to publish configuration changes (e.g. a read-only admin),
+            or to publish the policy type of a selected rule (e.g. a Security admin selecting an Access & Data rule).
           content:
             application/json:
               schema:
@@ -3151,8 +3202,9 @@ paths:
                   message: Insufficient permissions to publish configuration changes
                   timestamp: '2025-01-01T00:00:00Z'
         '404':
-          description: Not Found - an entity has no pending change in the current draft. `details.errors[]` aggregates every
-            offender.
+          description: Not Found - an entity has no pending change in the current draft, or its pending change no longer applies
+            (for example a delete whose rule is still in the draft or already gone from production). `details.errors[]` aggregates
+            every offender.
           content:
             application/json:
               schema:
@@ -3160,8 +3212,9 @@ paths:
         '409':
           description: 'Conflict - `error.code` discriminates. CONFLICT: a selected entity depends on unpublished changes;
             fail-fast, so `details.errors[]` reports a single offender (the first dependency conflict found), unlike 404/501
-            which aggregate every offender. PUBLISH_IN_PROGRESS: another publish or draft reset holds the draft lock, so nothing
-            was published.'
+            which aggregate every offender. POSITION_NOT_CLEAR: a selected policy rule or section cannot be positioned in
+            production unless the entities in `details.errors[].ids` are published with it; also fail-fast. PUBLISH_IN_PROGRESS:
+            another publish or draft reset holds the draft lock, so nothing was published.'
           content:
             application/json:
               schema:
@@ -3175,9 +3228,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
         '501':
-          description: Not Implemented - policy object named, unsupported type, or partial publish / draft mode disabled.
-            For the first two, `details.errors[]` aggregates every offender; when partial publish / draft mode is disabled
-            there are no offenders and `details` is omitted.
+          description: Not Implemented - policy object named while policy partial publish is disabled, unsupported type, or
+            partial publish / draft mode disabled. For the first two, `details.errors[]` aggregates every offender; when partial
+            publish / draft mode is disabled there are no offenders and `details` is omitted.
           content:
             application/json:
               schema:
@@ -3251,6 +3304,12 @@ paths:
                     description: An array of pending change objects for the page.
                     items:
                       $ref: '#/components/schemas/PendingChange'
+                  draftUpdateTime:
+                    type: string
+                    format: date-time
+                    description: 'When the draft last changed, in whole seconds. Send it as `draftUpdateTime` to Publish Draft,
+                      which then refuses to publish if the draft changed after it. Send the value from the first page. If
+                      pages return different values, the draft changed while reading: read again from the first page.'
                   metadata:
                     $ref: '#/components/schemas/ResponseMetadata'
         '400':
@@ -3356,6 +3415,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/sign-in/rules:
     post:
       operationId: CreateSignInRule
@@ -3423,6 +3484,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/sign-in/rules/{id}:
     get:
       operationId: GetSignInRuleByID
@@ -3541,6 +3604,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
     delete:
       operationId: DeleteSignInRuleByID
       tags:
@@ -3704,6 +3769,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/security/sections:
     post:
       operationId: CreateSecuritySection
@@ -3835,6 +3902,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/access-and-data/sections:
     post:
       operationId: CreateAccessAndDataSection
@@ -4381,6 +4450,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/security/rules/{id}:
     get:
       operationId: GetSecurityRuleByID
@@ -4506,6 +4577,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
     delete:
       operationId: DeleteSecurityRuleByID
       tags:
@@ -4610,6 +4683,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/customization/rules/{id}:
     get:
       operationId: GetCustomizationRuleByID
@@ -4734,6 +4809,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
     delete:
       operationId: DeleteCustomizationRuleByID
       tags:
@@ -4855,6 +4932,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/customization/sections:
     post:
       operationId: CreateCustomizationSection
@@ -4973,6 +5052,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
   /seb-api/v1/policy/access-and-data/rules/{id}:
     get:
       operationId: GetAccessAndDataRuleByID
@@ -5110,6 +5191,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InternalErrorResponse'
+        '501':
+          $ref: '#/components/responses/RuleExclusionsNotEnabled'
     delete:
       operationId: DeleteAccessAndDataRuleByID
       tags:
@@ -7977,6 +8060,12 @@ components:
       description: Internal server error
     NotFound:
       description: Resource Not found
+    RuleExclusionsNotEnabled:
+      description: Not Implemented - excluding users or user groups from the rule scope is not enabled for this tenant.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnsupportedOperationResponse'
     TooManyRequests:
       description: Too many requests. The tenant (TSG) request rate limit has been exceeded at the SASE gateway. This response,
         including its body and headers, is injected by the SASE gateway, not by the Prisma Browser service. Pace requests
@@ -10296,7 +10385,7 @@ components:
                         type: string
                         description: Issuer common name (CN)
                         minLength: 1
-                        maxLength: 64
+                        maxLength: 128
                         pattern: \S
                       location:
                         type: string
@@ -10308,13 +10397,13 @@ components:
                         type: string
                         description: Issuer organization (O)
                         minLength: 1
-                        maxLength: 64
+                        maxLength: 128
                         pattern: \S
                       organizationalUnit:
                         type: string
                         description: Issuer organizational unit (OU)
                         minLength: 1
-                        maxLength: 64
+                        maxLength: 128
                         pattern: \S
                   subject:
                     type: object
@@ -10325,7 +10414,7 @@ components:
                         type: string
                         description: Subject common name (CN)
                         minLength: 1
-                        maxLength: 64
+                        maxLength: 128
                         pattern: \S
                       location:
                         type: string
@@ -10337,13 +10426,13 @@ components:
                         type: string
                         description: Subject organization (O)
                         minLength: 1
-                        maxLength: 64
+                        maxLength: 128
                         pattern: \S
                       organizationalUnit:
                         type: string
                         description: Subject organizational unit (OU)
                         minLength: 1
-                        maxLength: 64
+                        maxLength: 128
                         pattern: \S
     AwsTenantCondition:
       title: AwsTenantCondition
@@ -13123,6 +13212,24 @@ components:
       properties:
         error:
           $ref: '#/components/schemas/DevicesNotFoundError'
+    DiscardConflictResponse:
+      description: 409 Conflict from the discard endpoint. `error.code` discriminates whether the draft has no pending changes
+        to discard (CONFLICT) or another publish or draft reset already holds the draft lock, in which case nothing was discarded
+        (PUBLISH_IN_PROGRESS).
+      type: object
+      required:
+      - error
+      additionalProperties: false
+      properties:
+        error:
+          oneOf:
+          - $ref: '#/components/schemas/ConflictError'
+          - $ref: '#/components/schemas/PublishInProgressError'
+          discriminator:
+            propertyName: code
+            mapping:
+              CONFLICT: '#/components/schemas/ConflictError'
+              PUBLISH_IN_PROGRESS: '#/components/schemas/PublishInProgressError'
     DiscardDraftConfigurationResponse:
       description: Result of a successful discard. `discardedCount` reports how many pending changes were dropped, and `configurationVersion`
         describes the active version the draft now matches. Pending External Dynamic List (EDL) changes are kept and are not
@@ -13386,6 +13493,18 @@ components:
           - $ref: '#/components/schemas/EvidenceJobError'
           nullable: true
           description: Download error details. Present when the job status is error.
+    DraftChangedError:
+      description: The draft changed after the draftUpdateTime sent with the publish request, so nothing was published. Read
+        the pending changes again, review them, and publish with the new draftUpdateTime.
+      allOf:
+      - $ref: '#/components/schemas/BaseApiError'
+      - type: object
+        properties:
+          code:
+            type: string
+            enum:
+            - DRAFT_CHANGED
+            description: Discriminator - always "DRAFT_CHANGED".
     DraftEntityTypes:
       title: DraftEntityTypes
       type: string
@@ -14711,6 +14830,20 @@ components:
               type: array
               maxItems: 6000
               description: User groups the rule applies to. [] = any group, [{id, name}] = specific groups
+              items:
+                $ref: '#/components/schemas/UserGroupRef'
+            excludedUsers:
+              type: array
+              maxItems: 1000
+              description: Users excluded from the rule. Applies even when isAny is true or userGroups matches the user. []
+                = no excluded users
+              items:
+                $ref: '#/components/schemas/UserRef'
+            excludedUserGroups:
+              type: array
+              maxItems: 1000
+              description: User groups excluded from the rule. Members of an excluded group do not get the rule. [] = no excluded
+                groups
               items:
                 $ref: '#/components/schemas/UserGroupRef'
         deviceGroups:
@@ -16808,11 +16941,12 @@ components:
           items:
             $ref: '#/components/schemas/Domain'
     PartialPublishConflictResponse:
-      description: '409 Conflict from the partial-publish endpoint. A selected entity depends on unpublished changes not included
-        in the request (`details.errors[].ids` lists the blockers). Fail-fast: `details.errors[]` carries a single offender
-        - the first dependency conflict found - unlike the 404/501 responses, which aggregate every offender. `error.code`
-        discriminates that case (CONFLICT) from another publish or draft reset already holding the draft lock, in which case
-        nothing was published (PUBLISH_IN_PROGRESS).'
+      description: '409 Conflict from the partial-publish endpoint. `error.code` discriminates. CONFLICT: a selected entity
+        depends on unpublished changes not included in the request (`details.errors[].ids` lists the blockers). POSITION_NOT_CLEAR:
+        a selected policy rule or section cannot be positioned in production unless the entities in `details.errors[].ids`
+        are published with it. Both are fail-fast: `details.errors[]` carries a single offender, unlike the 404/501 responses,
+        which aggregate every offender. PUBLISH_IN_PROGRESS: another publish or draft reset already holds the draft lock,
+        so nothing was published.'
       type: object
       required:
       - error
@@ -16821,11 +16955,13 @@ components:
         error:
           oneOf:
           - $ref: '#/components/schemas/PartialPublishDependencyConflictError'
+          - $ref: '#/components/schemas/PartialPublishPositionNotClearError'
           - $ref: '#/components/schemas/PublishInProgressError'
           discriminator:
             propertyName: code
             mapping:
               CONFLICT: '#/components/schemas/PartialPublishDependencyConflictError'
+              POSITION_NOT_CLEAR: '#/components/schemas/PartialPublishPositionNotClearError'
               PUBLISH_IN_PROGRESS: '#/components/schemas/PublishInProgressError'
     PartialPublishDependencyConflictError:
       description: 'A selected entity depends on unpublished changes not included in the request (`details.errors[].ids` lists
@@ -16845,8 +16981,9 @@ components:
           details:
             $ref: '#/components/schemas/PartialPublishDependencyErrorDetails'
     PartialPublishDependencyErrorDetail:
-      description: One offending selected entity in a dependency-conflict error (CONFLICT, 409). `ids` lists the unpublished
-        entities it depends on.
+      description: One offending selected entity in a partial-publish 409 error. For CONFLICT, `ids` lists the unpublished
+        entities it depends on. For POSITION_NOT_CLEAR, `ids` lists the production entities between its draft neighbours,
+        which have pending changes and must be published with it.
       type: object
       required:
       - field
@@ -16862,7 +16999,7 @@ components:
           description: Name of the offending request field, e.g. "entityIds".
         value:
           type: string
-          description: The selected entity ID that has the unmet dependency.
+          description: The selected entity ID that has the unmet dependency (CONFLICT) or cannot be placed (POSITION_NOT_CLEAR).
         error:
           type: string
           description: Human-readable explanation for this item.
@@ -16873,9 +17010,9 @@ components:
           items:
             type: string
     PartialPublishDependencyErrorDetails:
-      description: 'Structured context for a partial-publish dependency conflict. Uses the same `errors[]` envelope as the
-        shared `FieldErrorDetails`, but with a partial-publish entry type: an entry adds the blocking entity `ids`, which
-        the shared entry type cannot express, and relaxes `error` to optional.'
+      description: 'Structured context for a partial-publish 409 error (CONFLICT or POSITION_NOT_CLEAR). Uses the same `errors[]`
+        envelope as the shared `FieldErrorDetails`, but with a partial-publish entry type: an entry adds the blocking entity
+        `ids`, which the shared entry type cannot express, and relaxes `error` to optional.'
       type: object
       required:
       - errors
@@ -17013,8 +17150,9 @@ components:
               PARTIAL_PUBLISH_TYPE_UNSUPPORTED: '#/components/schemas/PartialPublishTypeUnsupportedError'
               UNSUPPORTED_OPERATION: '#/components/schemas/UnsupportedOperationError'
     PartialPublishPolicyUnsupportedError:
-      description: The request named one or more policy objects (rule `0RL` / section `0SR`), which cannot be partially published
-        in this phase. `details.errors[]` lists every offending item, with its fine-grained `entityType` when available.
+      description: 'The request named one or more policy objects that cannot be partially published: every rule (`0RL`) and
+        section (`0SR`) is refused when policy partial publish is not enabled for the tenant. `details.errors[]` lists every
+        offending item, with its fine-grained `entityType` when available.'
       allOf:
       - $ref: '#/components/schemas/BaseApiError'
       - type: object
@@ -17028,6 +17166,26 @@ components:
             description: Discriminator - always "PARTIAL_PUBLISH_POLICY_UNSUPPORTED".
           details:
             $ref: '#/components/schemas/PartialPublishEntityTypeErrorDetails'
+    PartialPublishPositionNotClearError:
+      description: 'A selected policy rule or section cannot be placed in production without also publishing other pending
+        changes around it: it is part of an impacted range (entries whose order changed together) and the selection leaves
+        out some of the range''s pending changes, or its neighbours in the draft are not next to each other in production.
+        `details.errors[].ids` lists the entities to add to the request. Fail-fast: `details.errors[]` carries a single offender
+        - the first position conflict found, a cut range before an unclear neighbour - like CONFLICT and unlike the 404/501
+        responses.'
+      allOf:
+      - $ref: '#/components/schemas/BaseApiError'
+      - type: object
+        required:
+        - details
+        properties:
+          code:
+            type: string
+            enum:
+            - POSITION_NOT_CLEAR
+            description: Discriminator - always "POSITION_NOT_CLEAR".
+          details:
+            $ref: '#/components/schemas/PartialPublishDependencyErrorDetails'
     PartialPublishTypeUnsupportedError:
       description: The request named a non-policy entity type not yet onboarded for partial publish (control-set `0PP`, user,
         or settings). `details.errors[]` lists every offending item, with its fine-grained `entityType` when available.
@@ -17186,6 +17344,32 @@ components:
               allOf:
               - $ref: '#/components/schemas/PulidArrayLarge'
               - description: List of user groups to remove from the current scope.
+            excludedUsers:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: Full list of users to exclude, replacing the current exclusions. Cannot be combined with addExcludedUsers
+                  or removeExcludedUsers.
+            addExcludedUsers:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: Users to add to the current exclusions.
+            removeExcludedUsers:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: Users to remove from the current exclusions.
+            excludedUserGroups:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: Full list of user groups to exclude, replacing the current exclusions. Cannot be combined with
+                  addExcludedUserGroups or removeExcludedUserGroups.
+            addExcludedUserGroups:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: User groups to add to the current exclusions.
+            removeExcludedUserGroups:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: User groups to remove from the current exclusions.
         deviceGroups:
           type: object
           additionalProperties: false
@@ -17814,6 +17998,14 @@ components:
               allOf:
               - $ref: '#/components/schemas/PulidArrayLarge'
               - description: Full list of user groups for replacement.
+            excludedUsers:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: Full list of users to exclude from the rule. Omitted = no exclusions.
+            excludedUserGroups:
+              allOf:
+              - $ref: '#/components/schemas/PulidArray'
+              - description: Full list of user groups to exclude from the rule. Omitted = no exclusions.
         deviceGroups:
           type: object
           additionalProperties: false
@@ -18172,7 +18364,7 @@ components:
     PublishConflictResponse:
       description: 409 Conflict from the publish endpoint. `error.code` discriminates whether the draft has no pending changes
         to publish (CONFLICT) or another publish or draft reset already holds the draft lock, in which case nothing was published
-        (PUBLISH_IN_PROGRESS).
+        (PUBLISH_IN_PROGRESS), or the draft changed after the given draftUpdateTime (DRAFT_CHANGED).
       type: object
       required:
       - error
@@ -18182,11 +18374,13 @@ components:
           oneOf:
           - $ref: '#/components/schemas/ConflictError'
           - $ref: '#/components/schemas/PublishInProgressError'
+          - $ref: '#/components/schemas/DraftChangedError'
           discriminator:
             propertyName: code
             mapping:
               CONFLICT: '#/components/schemas/ConflictError'
               PUBLISH_IN_PROGRESS: '#/components/schemas/PublishInProgressError'
+              DRAFT_CHANGED: '#/components/schemas/DraftChangedError'
     PublishInProgressError:
       description: Another publish or draft-reset operation is already in progress for this tenant's draft, so this request
         applied no changes. A concurrent draft reset can discard the pending changes, so refresh the draft state before retrying.
@@ -18375,6 +18569,14 @@ components:
           - 60d
           - 90d
           description: The timeframe for which the approval is valid
+        adminBypassApplicationScope:
+          type: string
+          enum:
+          - entireRule
+          - specificSite
+          description: The scope of the approval. Optional, entireRule when omitted. For read-only requests, ignored for requests
+            that are not read-only. entireRule covers everything the rule covers, specificSite covers only the host of the
+            requested URL.
       required:
       - action
     RequestDesktopMobileSiteControl:
@@ -20003,6 +20205,13 @@ components:
           type: integer
           format: string
           description: The timeframe for which the approval is valid
+        adminBypassApplicationScope:
+          type: string
+          enum:
+          - entireRule
+          - specificSite
+          description: The scope of the approval, for read-only requests. entireRule covers everything the rule covers, specificSite
+            covers only the host of the requested URL. Absent when not set, clients then treat it as entireRule.
         respondedBy:
           type: string
           format: string
