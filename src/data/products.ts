@@ -247,7 +247,12 @@ export const MENU_GROUPS: MenuGroup[] = [
             to: "/scm/docs/api-best-practices/",
           },
         ],
-        apiDocs: [],
+        apiDocs: [
+          {
+            label: "Prisma Access Agent",
+            to: "/scm/api/config/prisma-access-agent/",
+          },
+        ],
       },
     ],
   },

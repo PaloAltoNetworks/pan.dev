@@ -222,6 +222,11 @@ export default function SCMLandingPage() {
         ],
         "Other Configuration": [
           {
+            to: "scm/api/config/prisma-access-agent/introduction",
+            label: "Prisma Access Agent",
+            icon: "api-doc",
+          },
+          {
             to: "scm/api/config/secure_agentless_access/introduction",
             label: "Secure Agentless Access (SAA) Configuration",
             icon: "api-doc",
