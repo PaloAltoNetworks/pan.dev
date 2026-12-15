@@ -119,6 +119,11 @@ See [Config Cleanup APIs](/scm/api/config/posture-management/config-cleanup/conf
 Additional endpoint and schema updates.
 
 See [Deployment APIs](/scm/api/config/sase/deployment/deployment-services/) for full details.
+### Strata Cloud Manager — Network (Updated)
+
+Additional endpoint and schema updates.
+
+See [Network APIs](/scm/api/config/sase/network/network-services/) for full details.
 
 ## September 2026
 
