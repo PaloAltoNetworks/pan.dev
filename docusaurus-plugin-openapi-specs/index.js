@@ -211,21 +211,36 @@ async function withSpecDownloads(plugins, { siteDir, baseUrl }) {
       const key = infoKey(spec.title, spec.version);
       lookup.set(key, lookup.has(key) ? undefined : urlFor(spec));
     }
-    const custom = options.markdownGenerators?.createInfoPageMD;
+    const urlForPage = (pageData) => {
+      const info = pageData.info ?? pageData.api?.info;
+      return (
+        pageData.downloadUrl ?? lookup.get(infoKey(info?.title, info?.version))
+      );
+    };
+    const generators = { ...options.markdownGenerators };
+    const wrap = (name, toArgs) => (pageData, parseMarkdown) => {
+      const downloadUrl = urlForPage(pageData);
+      // The plugin renders front matter from this object after the generator
+      // runs, so the markdown export menu also gets the per-file spec link.
+      if (
+        downloadUrl &&
+        pageData.frontMatter?.markdown_export &&
+        !pageData.frontMatter.download_url
+      ) {
+        pageData.frontMatter.download_url = downloadUrl;
+      }
+      const generate =
+        generators[name] ??
+        require("docusaurus-plugin-openapi-docs/lib/markdown")[name];
+      return generate(toArgs(pageData, downloadUrl), parseMarkdown);
+    };
     options.markdownGenerators = {
-      ...options.markdownGenerators,
-      createInfoPageMD: (pageData) => {
-        const generate =
-          custom ??
-          require("docusaurus-plugin-openapi-docs/lib/markdown")
-            .createInfoPageMD;
-        return generate({
-          ...pageData,
-          downloadUrl:
-            pageData.downloadUrl ??
-            lookup.get(infoKey(pageData.info?.title, pageData.info?.version)),
-        });
-      },
+      ...generators,
+      createInfoPageMD: wrap("createInfoPageMD", (pageData, downloadUrl) => ({
+        ...pageData,
+        downloadUrl,
+      })),
+      createApiPageMD: wrap("createApiPageMD", (pageData) => pageData),
     };
   }
 }
