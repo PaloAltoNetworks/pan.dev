@@ -41,6 +41,14 @@ See [NGTS TLS Protect Cloud APIs](/scm/api/config/ngts/ngts-api/) for full detai
 
 See [Adnsr APIs](/scm/api/config/adnsr/advanced-dns-security-resolver-configuration/) for full details.
 
+---
+
+### Strata Cloud Manager — Settings (Updated)
+
+Additional endpoint and schema updates.
+
+See [Settings APIs](/scm/api/config/ngfw/device/device-settings/) for full details.
+
 ## October 2026
 
 ### CloudNGFW, NGFW, SASE — Security Services (Updated)
@@ -127,6 +135,16 @@ See [Deployment APIs](/scm/api/config/sase/deployment/deployment-services/) for 
 Additional endpoint and schema updates.
 
 See [Mobileagent APIs](/scm/api/config/sase/mobileagent/mobile-agent/) for full details.
+### Strata Cloud Manager — Operations (Updated)
+
+Additional endpoint and schema updates.
+
+See [Operations APIs](/scm/api/config/sase/operations/operations/) for full details.
+### Strata Cloud Manager — Deployment (Updated)
+
+Additional endpoint and schema updates.
+
+See [Deployment APIs](/scm/api/config/sase/deployment/deployment-services/) for full details.
 ### Strata Cloud Manager — Network (Updated)
 
 Additional endpoint and schema updates.
