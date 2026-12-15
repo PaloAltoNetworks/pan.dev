@@ -127,6 +127,11 @@ See [Deployment APIs](/scm/api/config/sase/deployment/deployment-services/) for 
 Additional endpoint and schema updates.
 
 See [Mobileagent APIs](/scm/api/config/sase/mobileagent/mobile-agent/) for full details.
+### Strata Cloud Manager — Network (Updated)
+
+Additional endpoint and schema updates.
+
+See [Network APIs](/scm/api/config/sase/network/network-services/) for full details.
 
 ## September 2026
 
