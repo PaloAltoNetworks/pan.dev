@@ -403,6 +403,7 @@ const config = {
           msppaygo: {
             specPath: "openapi-specs/sase/msp-paygo",
             outputDir: "products/sase/api/msp-paygo",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           auth: {
@@ -424,26 +425,31 @@ const config = {
           iam: {
             specPath: "openapi-specs/sase/iam",
             outputDir: "products/sase/api/iam",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "info" },
           },
           scmiam: {
             specPath: "openapi-specs/scm/iam",
             outputDir: "products/scm/api/iam",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "info" },
           },
           "config-sase-operations": {
             specPath: "openapi-specs/scm/config/sase/operations",
             outputDir: "products/scm/api/config/sase/operations",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-setup": {
             specPath: "openapi-specs/scm/config/sase/setup",
             outputDir: "products/scm/api/config/sase/setup",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-setup-device-onboarding": {
             specPath: "openapi-specs/scm/config/sase/setup/device-onboarding",
             outputDir: "products/scm/api/config/sase/setup/device-onboarding",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-setup-software-update": {
@@ -454,21 +460,25 @@ const config = {
           "config-sase-deployment": {
             specPath: "openapi-specs/scm/config/sase/deployment",
             outputDir: "products/scm/api/config/sase/deployment",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-identity": {
             specPath: "openapi-specs/scm/config/sase/identity",
             outputDir: "products/scm/api/config/sase/identity",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-mobileagent": {
             specPath: "openapi-specs/scm/config/sase/mobileagent",
             outputDir: "products/scm/api/config/sase/mobileagent",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-objects": {
             specPath: "openapi-specs/scm/config/sase/objects",
             outputDir: "products/scm/api/config/sase/objects",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-security": {
@@ -480,41 +490,49 @@ const config = {
           "config-sase-network configurations": {
             specPath: "openapi-specs/scm/config/sase/network",
             outputDir: "products/scm/api/config/sase/network",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-logical-routers": {
             specPath: "openapi-specs/scm/config/sase/network/logical-routers",
             outputDir: "products/scm/api/config/sase/network/logical-routers",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-virtual-routers": {
             specPath: "openapi-specs/scm/config/sase/network/virtual-routers",
             outputDir: "products/scm/api/config/sase/network/virtual-routers",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-sase-vr-routing-profiles": {
             specPath: "openapi-specs/scm/config/sase/network/vr-routing-profiles",
             outputDir: "products/scm/api/config/sase/network/vr-routing-profiles",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-operations": {
             specPath: "openapi-specs/scm/config/ngfw/operations",
             outputDir: "products/scm/api/config/ngfw/operations",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-operations-api": {
             specPath: "openapi-specs/scm/config/ngfw-operations",
             outputDir: "products/scm/api/config/ngfw-operations",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-setup": {
             specPath: "openapi-specs/scm/config/ngfw/setup",
             outputDir: "products/scm/api/config/ngfw/setup",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-setup-device-onboarding": {
             specPath: "openapi-specs/scm/config/ngfw/setup/device-onboarding",
             outputDir: "products/scm/api/config/ngfw/setup/device-onboarding",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-setup-software-update": {
@@ -525,36 +543,43 @@ const config = {
           "config-ngfw-identity": {
             specPath: "openapi-specs/scm/config/ngfw/identity",
             outputDir: "products/scm/api/config/ngfw/identity",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-device": {
             specPath: "openapi-specs/scm/config/ngfw/device",
             outputDir: "products/scm/api/config/ngfw/device",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-network": {
             specPath: "openapi-specs/scm/config/ngfw/network/network-services.yaml",
             outputDir: "products/scm/api/config/ngfw/network",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-logical-routers": {
             specPath: "openapi-specs/scm/config/ngfw/network/logical-routers",
             outputDir: "products/scm/api/config/ngfw/network/logical-routers",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-virtual-routers": {
             specPath: "openapi-specs/scm/config/ngfw/network/virtual-routers",
             outputDir: "products/scm/api/config/ngfw/network/virtual-routers",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-vr-routing-profiles": {
             specPath: "openapi-specs/scm/config/ngfw/network/vr-routing-profiles",
             outputDir: "products/scm/api/config/ngfw/network/vr-routing-profiles",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-objects": {
             specPath: "openapi-specs/scm/config/ngfw/objects",
             outputDir: "products/scm/api/config/ngfw/objects",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-ngfw-security": {
@@ -566,16 +591,19 @@ const config = {
           "config-cloudngfw-operations": {
             specPath: "openapi-specs/scm/config/cloudngfw/operations",
             outputDir: "products/scm/api/config/cloudngfw/operations",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-cloudngfw-setup": {
             specPath: "openapi-specs/scm/config/cloudngfw/setup",
             outputDir: "products/scm/api/config/cloudngfw/setup",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-cloudngfw-setup-device-onboarding": {
             specPath: "openapi-specs/scm/config/cloudngfw/setup/device-onboarding",
             outputDir: "products/scm/api/config/cloudngfw/setup/device-onboarding",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-cloudngfw-setup-software-update": {
@@ -586,11 +614,13 @@ const config = {
           "config-cloudngfw-identity": {
             specPath: "openapi-specs/scm/config/cloudngfw/identity",
             outputDir: "products/scm/api/config/cloudngfw/identity",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-cloudngfw-objects": {
             specPath: "openapi-specs/scm/config/cloudngfw/objects",
             outputDir: "products/scm/api/config/cloudngfw/objects",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "config-cloudngfw-security": {
@@ -602,6 +632,7 @@ const config = {
           "config-incidents": {
             specPath: "openapi-specs/scm/config/incidents",
             outputDir: "products/scm/api/config/incidents",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "compliance-framework-posture": {
@@ -631,16 +662,19 @@ const config = {
           "config-adnsr": {
             specPath: "openapi-specs/scm/config/adnsr",
             outputDir: "products/scm/api/config/adnsr",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           adem: {
             specPath: "openapi-specs/access/adem",
             outputDir: "products/access/api/adem",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           insights: {
             specPath: "openapi-specs/access/insights/3.0",
             outputDir: "products/access/api/insights",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
             version: "3.0",
             label: "v3.0",
@@ -663,6 +697,7 @@ const config = {
           mtmonitor: {
             specPath: "openapi-specs/sase/mt-monitor",
             outputDir: "products/sase/api/mt-monitor",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           mtmonitoring: {
@@ -673,46 +708,55 @@ const config = {
           mtnotifications: {
             specPath: "openapi-specs/sase/mt-notifications",
             outputDir: "products/sase/api/mt-notifications",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "info" },
           },
           ManageInterconnect: {
             specPath: "openapi-specs/sase/mt-interconnect/Manage",
             outputDir: "products/sase/api/mt-interconnect/Manage",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           MonitorInterconnect: {
             specPath: "openapi-specs/sase/mt-interconnect/Monitor",
             outputDir: "products/sase/api/mt-interconnect/Monitor",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           pabmsp: {
             specPath: "openapi-specs/sase/pab-msp",
             outputDir: "products/sase/api/pab-msp",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           manageservices: {
             specPath: "openapi-specs/sase/manage-services-5g",
             outputDir: "products/sase/api/manage-services-5g",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           monitorservices: {
             specPath: "openapi-specs/sase/monitor-services-5g",
             outputDir: "products/sase/api/monitor-services-5g",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           configorch: {
             specPath: "openapi-specs/sase/config-orch",
             outputDir: "products/sase/api/config-orch",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           sasesspm: {
             specPath: "openapi-specs/sase/sspm",
             outputDir: "products/sase/api/sspm",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           identitysspm: {
             specPath: "openapi-specs/sase/identity-sspm",
             outputDir: "products/sase/api/identity-sspm",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           access: {
@@ -728,6 +772,7 @@ const config = {
             // sync-spec) always executes before gen-all in the start/build flow.
             specPath: "static/spec/prisma-browser-management.yaml",
             outputDir: "products/prisma-browser/api",
+            proxy: "https://cors.pan.dev",
             // Two-level nav driven by the spec's x-tagGroups: each group becomes a
             // top-level section and each tag a subsection. The generated info page is
             // off because tagGroup mode repeats it inside every group.
@@ -740,41 +785,49 @@ const config = {
           ztna: {
             specPath: "openapi-specs/access/ztna",
             outputDir: "products/access/api/ztna",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           sub: {
             specPath: "openapi-specs/sase/subscription",
             outputDir: "products/sase/api/subscription",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           scmsub: {
             specPath: "openapi-specs/scm/subscription",
             outputDir: "products/scm/api/subscription",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           tenancy: {
             specPath: "openapi-specs/sase/tenancy",
             outputDir: "products/sase/api/tenancy",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           scmtenancy: {
             specPath: "openapi-specs/scm/tenancy",
             outputDir: "products/scm/api/tenancy",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           ngts: {
             specPath: "openapi-specs/scm/config/ngts/tlsprotect-cloud.yaml",
             outputDir: "products/scm/api/config/ngts",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           ciedss: {
             specPath: "openapi-specs/scm/config/ciedss",
             outputDir: "products/scm/api/config/ciedss",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           cdug: {
             specPath: "openapi-specs/scm/config/cdug",
             outputDir: "products/scm/api/config/ciedss/cdug",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           sdwan: {
@@ -797,6 +850,7 @@ const config = {
           "aiops-ngfw-bpa": {
             specPath: "openapi-specs/aiops-ngfw-bpa/BPAReportAPI.yaml",
             outputDir: "products/aiops-ngfw-bpa/api",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag" },
           },
           "email-dlp": {
@@ -814,6 +868,7 @@ const config = {
           cloudngfw: {
             specPath: "openapi-specs/cloudngfw/aws",
             outputDir: "products/cloudngfw/api/aws",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "info" },
           },
           airuntimesecurity: {
@@ -883,16 +938,19 @@ const config = {
           cdl: {
             specPath: "openapi-specs/cdl/logforwarding",
             outputDir: "products/cdl/api/logforwarding",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "info" },
           },
           scmciedss: {
             specPath: "openapi-specs/scm/config/ciedss",
             outputDir: "products/scm/api/config/ciedss",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "info" },
           },
           mssp: {
             specPath: "openapi-specs/mssp",
             outputDir: "products/prisma-cloud/api/mssp",
+            proxy: "https://cors.pan.dev",
             showExtensions: false,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/prisma-cloud/api/",
@@ -901,6 +959,7 @@ const config = {
           "action-plan": {
             specPath: "openapi-specs/action-plan",
             outputDir: "products/prisma-cloud/api/action-plan",
+            proxy: "https://cors.pan.dev",
             showExtensions: false,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/prisma-cloud/api/",
@@ -909,6 +968,7 @@ const config = {
           cwpp: {
             specPath: "openapi-specs/cwpp",
             outputDir: "products/prisma-cloud/api/cwpp",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/prisma-cloud/api/",
@@ -917,24 +977,28 @@ const config = {
           cspm: {
             specPath: "openapi-specs/cspm",
             outputDir: "products/prisma-cloud/api/cspm",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             hideSendButton: true,
           },
           code: {
             specPath: "openapi-specs/code",
             outputDir: "products/prisma-cloud/api/code",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             hideSendButton: true,
           },
           dspm: {
             specPath: "openapi-specs/dspm",
             outputDir: "products/prisma-cloud/api/dspm",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             hideSendButton: true,
           },
           compute: {
             specPath: "openapi-specs/compute",
             outputDir: "products/compute/api",
+            proxy: "https://cors.pan.dev",
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             version: "34.05",
             label: "v34.05",
@@ -959,6 +1023,7 @@ const config = {
           compute_3301: {
             specPath: "openapi-specs/compute/33-01",
             outputDir: "products/compute/api/33-01",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/33-01/",
@@ -966,6 +1031,7 @@ const config = {
           compute_3302: {
             specPath: "openapi-specs/compute/33-02",
             outputDir: "products/compute/api/33-02",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/33-02/",
@@ -973,6 +1039,7 @@ const config = {
           compute_3303: {
             specPath: "openapi-specs/compute/33-03",
             outputDir: "products/compute/api/33-03",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/33-03/",
@@ -980,6 +1047,7 @@ const config = {
           compute_3400: {
             specPath: "openapi-specs/compute/34-00",
             outputDir: "products/compute/api/34-00",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/34-00/",
@@ -987,6 +1055,7 @@ const config = {
           compute_3401: {
             specPath: "openapi-specs/compute/34-01",
             outputDir: "products/compute/api/34-01",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/34-01/",
@@ -994,6 +1063,7 @@ const config = {
           compute_3402: {
             specPath: "openapi-specs/compute/34-02",
             outputDir: "products/compute/api/34-02",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/34-02/",
@@ -1001,6 +1071,7 @@ const config = {
           compute_3403: {
             specPath: "openapi-specs/compute/34-03",
             outputDir: "products/compute/api/34-03",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/34-03/",
@@ -1008,6 +1079,7 @@ const config = {
           compute_3404: {
             specPath: "openapi-specs/compute/34-04",
             outputDir: "products/compute/api/34-04",
+            proxy: "https://cors.pan.dev",
             showExtensions: true,
             sidebarOptions: { groupPathsBy: "tag", categoryLinkSource: "tag" },
             baseUrl: "/compute/api/34-04/",
