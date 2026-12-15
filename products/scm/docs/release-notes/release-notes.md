@@ -15,6 +15,11 @@ These release notes identify API changes made for the various Strata Cloud Manag
 
 ## November 2026
 
+### Strata Cloud Manager — Settings (Updated)
+
+Additional endpoint and schema updates.
+
+See [Settings APIs](/scm/api/config/ngfw/device/device-settings/) for full details.
 ### Strata Cloud Manager — Ngts (Updated)
 
 Additional endpoint and schema updates.
