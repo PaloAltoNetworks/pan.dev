@@ -125,6 +125,14 @@ module.exports = {
                 require("./api/config/sase/setup/device-onboarding/sidebar"),
               ]
             },
+            {
+              "type": "category",
+              "label": "Software Update",
+              "collapsed": true,
+              "items": [
+                require("./api/config/sase/setup/software-update/sidebar"),
+              ]
+            },
           ],
         },
         {
@@ -252,6 +260,14 @@ module.exports = {
               "collapsed": true,
               "items": [
                 require("./api/config/ngfw/setup/device-onboarding/sidebar"),
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Software Update",
+              "collapsed": true,
+              "items": [
+                require("./api/config/ngfw/setup/software-update/sidebar"),
               ]
             },
           ],
@@ -459,6 +475,14 @@ module.exports = {
               "collapsed": true,
               "items": [
                 require("./api/config/cloudngfw/setup/device-onboarding/sidebar"),
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Software Update",
+              "collapsed": true,
+              "items": [
+                require("./api/config/cloudngfw/setup/software-update/sidebar"),
               ]
             },
           ],

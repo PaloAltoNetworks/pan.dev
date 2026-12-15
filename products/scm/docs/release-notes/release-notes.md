@@ -23,6 +23,28 @@ See [NGTS TLS Protect Cloud APIs](/scm/api/config/ngts/ngts-api/) for full detai
 
 ---
 
+### Strata Cloud Manager — Identity (Updated)
+
+7 new endpoints.
+
+<details><summary>View endpoints (7)</summary>
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/redistribution-segment` | List redistribution segments |
+| POST | `/redistribution-segment` | Create a redistribution segment |
+| PUT | `/redistribution-segment` | Update a redistribution segment by name |
+| DELETE | `/redistribution-segment` | Delete a redistribution segment by name |
+| GET | `/redistribution-segment/{id}` | Get a redistribution segment |
+| PUT | `/redistribution-segment/{id}` | Update a redistribution segment |
+| DELETE | `/redistribution-segment/{id}` | Delete a redistribution segment |
+
+</details>
+
+See [Identity APIs](/scm/api/config/sase/identity/identity-services/) for full details.
+
+---
+
 ### Strata Cloud Manager — Adnsr (Updated)
 
 5 new endpoints. These endpoints are in limited availability.
@@ -68,6 +90,27 @@ Updated the Zone Protection Profile schema in the Security Services API across a
 :::caution[Breaking Change]
 If your integration references the previous hyphenated property names in Zone Protection Profile flood-protection settings, update them to the new underscore format.
 :::
+
+---
+
+### Strata Cloud Manager — Software Update (New)
+
+New Software Update APIs for SASE, NGFW, and Cloud NGFW configurations. Use these APIs to create, list, retrieve, and delete adhoc software update schedules, and to check software update status for managed devices.
+
+<details><summary>View endpoints (6)</summary>
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/schedules` | List software update schedules |
+| POST | `/schedules` | Create software update schedule |
+| GET | `/schedules/{id}` | Get software update schedule by ID |
+| DELETE | `/schedules/{id}` | Delete software update schedule |
+| GET | `/status` | List software update status |
+| GET | `/status/{id}` | Get software update status by ID |
+
+</details>
+
+See [Software Update APIs](/scm/api/config/sase/setup/software-update/software-update/) for full details.
 
 ---
 
@@ -122,6 +165,11 @@ See [Config Cleanup APIs](/scm/api/config/posture-management/config-cleanup/conf
 
 ---
 
+### Strata Cloud Manager — Setup (Updated)
+
+Additional endpoint and schema updates.
+
+See [Setup APIs](/scm/api/config/sase/setup/software-update/software-update/) for full details.
 ### Strata Cloud Manager — Deployment (Updated)
 
 Additional endpoint and schema updates.
