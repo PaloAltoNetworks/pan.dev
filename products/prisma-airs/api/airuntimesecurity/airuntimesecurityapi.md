@@ -37,6 +37,7 @@ The following are the API endpoints based on the regions you selected while crea
 - JP: https://service-jp.api.aisecurity.paloaltonetworks.com
 - GB (UK): https://service-gb.api.aisecurity.paloaltonetworks.com
 - FedRAMP Moderate: https://service-frmod.api.aisecurity.paloaltonetworks.com
+- AU (Melbourne): https://service-au.api.aisecurity.paloaltonetworks.com
 
 ## Prerequisites
 
