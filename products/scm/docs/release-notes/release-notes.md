@@ -122,6 +122,19 @@ See [Config Cleanup APIs](/scm/api/config/posture-management/config-cleanup/conf
 
 ---
 
+### Strata Cloud Manager — Deployment (Updated)
+
+Additional endpoint and schema updates.
+
+See [Deployment APIs](/scm/api/config/sase/deployment/deployment-services/) for full details.
+
+---
+
+### Strata Cloud Manager — Mobileagent (Updated)
+
+Additional endpoint and schema updates.
+
+See [Mobileagent APIs](/scm/api/config/sase/mobileagent/mobile-agent/) for full details.
 ### Strata Cloud Manager — Operations (Updated)
 
 Additional endpoint and schema updates.
