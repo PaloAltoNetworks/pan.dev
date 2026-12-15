@@ -1,0 +1,191 @@
+---
+title: 'Evidences'
+sidebar_label: 'Evidences (Preview)'
+pb_guide:
+  group: Insights
+  groupOrder: 15
+  order: 10
+  summary: List and download the screenshots and session recordings captured for a user
+
+---
+
+**Evidence** is the set of screenshots and session recordings the Prisma Browser captures for a user's activity. Like [users](/prisma-browser/guide/users) and [devices](/prisma-browser/guide/devices), **you do not create evidence through this API.** The Prisma Browser captures it, and the API lets you list the evidence of one user in a time range and download a screenshot or a recording. Use it to attach evidence to an investigation or to export it to your own systems.
+
+**On this page:** what you can and cannot do, the evidence object, list screenshots and recordings, download evidence, errors, endpoint reference.
+
+---
+
+## What you can and cannot do
+
+| Operation | Supported? | How |
+|---|---|---|
+| List screenshots / list recordings | Yes | `GET /evidences/screenshots`, `GET /evidences/recordings` |
+| Download a screenshot / a recording | Yes | `GET /evidences/screenshots/{eventId}/download`, `GET /evidences/recordings/{sessionId}/download` |
+| Create / update / delete | No | Evidence is captured by the Prisma Browser |
+
+:::note
+Evidence is a [preview feature](/prisma-browser/guide/preview-features). Send this header on every request:
+
+```bash
+-H "x-prisma-browser-preview: evidences"
+```
+:::
+
+---
+
+## The evidence object
+
+Both list operations return the same object.
+
+| Field | Type | Notes |
+|---|---|---|
+| `evidenceId` | string | Unique evidence identifier. |
+| `type` | enum | `screenshot` or `recording`. |
+| `deviceId` | string | Universal identifier of the device that produced the evidence. |
+| `timestamp` | date-time | When the evidence was captured, in UTC. |
+| `userId` | string | External identifier of the user (the `externalId` of a [user](/prisma-browser/guide/users)). |
+| `durationMs` | integer | Recording duration in milliseconds. `null` for screenshots. |
+
+---
+
+## List screenshots and recordings
+
+```
+GET /seb-api/v1/evidences/screenshots
+GET /seb-api/v1/evidences/recordings
+```
+
+```bash
+# Screenshots of one user in a time range, for example
+# START='2026-01-01T00:00:00Z'; END='2026-01-31T23:59:59Z'
+curl -sS -G "$PB_API_BASE/evidences/screenshots" \
+  -H "Authorization: Bearer $PB_TOKEN" \
+  -H "x-prisma-browser-preview: evidences" \
+  --data-urlencode "userId=3af33864-91db-bbb8-194f-b9aa5eb921c4" \
+  --data-urlencode "startTime=$START" \
+  --data-urlencode "endTime=$END" \
+  --data-urlencode "limit=50"
+```
+
+Response (`200`):
+
+```json
+{
+  "data": [
+    {
+      "evidenceId": "0EVEXAMPLEEVENTXXXXXXXXXXXXXX",
+      "type": "screenshot",
+      "deviceId": "e3ad0cea-9dba-4d59-afd9-ae4e65b026ba",
+      "timestamp": "2026-01-15T10:00:00Z",
+      "userId": "3af33864-91db-bbb8-194f-b9aa5eb921c4",
+      "durationMs": null
+    }
+  ],
+  "pageInfo": { "hasNextPage": true, "cursor": "<opaque cursor>" }
+}
+```
+
+Listing recordings is the same call on `/evidences/recordings`; each item has `type` set to `recording` and a `durationMs` value.
+
+### Query parameters
+
+| Parameter | Type | Required | Notes |
+|---|---|---|---|
+| `userId` | string | Yes | External user ID (the user's `externalId`, see [Users](/prisma-browser/guide/users)) whose evidence you list. |
+| `startTime` | date-time | Yes | Start of the range, inclusive. |
+| `endTime` | date-time | Yes | End of the range, inclusive. `startTime` must not be after `endTime`. |
+| `limit` | integer | No | Page size, 1 to 1000, default 100. |
+| `cursor` | string | No | Opaque cursor from the previous page's `pageInfo.cursor`. |
+
+When `pageInfo.hasNextPage` is `true`, pass `pageInfo.cursor` unchanged as `cursor` to get the next page. `cursor` is `null` on the last page. See [Pagination](/prisma-browser/guide/pagination).
+
+:::note
+A recording can take up to 1 hour to appear in the list after it starts. Set `endTime` at least 1 hour in the past to get complete results.
+:::
+
+---
+
+## Download evidence
+
+A download returns a signed URL, not the file itself.
+
+```
+GET /seb-api/v1/evidences/screenshots/{eventId}/download
+GET /seb-api/v1/evidences/recordings/{sessionId}/download
+```
+
+Use the screenshot's `evidenceId` as `eventId` and the recording's `evidenceId` as `sessionId`.
+
+```bash
+curl -sS "$PB_API_BASE/evidences/screenshots/0EVEXAMPLEEVENTXXXXXXXXXXXXXX/download" \
+  -H "Authorization: Bearer $PB_TOKEN" \
+  -H "x-prisma-browser-preview: evidences"
+```
+
+Response (`200`):
+
+```json
+{
+  "evidenceType": "screenshot",
+  "jobStatus": "completed",
+  "downloadUrl": "https://storage.example.com/evidence/signed-url",
+  "expiresAt": "2026-01-15T11:00:00Z",
+  "error": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `evidenceType` | enum | `screenshot` or `recording`. |
+| `jobStatus` | enum | `completed`, `in_progress`, or `error`. |
+| `downloadUrl` | string | Signed download URL. Present when `jobStatus` is `completed`, otherwise `null`. |
+| `expiresAt` | date-time | When the signed URL expires. `null` when there is no URL. |
+| `error` | object | `code`, `message`, and `timestamp`. Present when `jobStatus` is `error`, otherwise `null`. |
+
+A recording can need preparation before it can be downloaded. While `jobStatus` is `in_progress`, wait about 10 seconds, then call the same endpoint again, until it is `completed` or `error`. Download the file from `downloadUrl` before `expiresAt`; request a new URL after it expires. A recording file is named `start_<start>_end_<end>_sessionId_<sessionId>.mp4`, for example `start_20261130T150341Z_end_20261130T151056Z_sessionId_6148d6e8-750e-457f-83ad-d6a4481323de.mp4`. Saving the file under the last segment of `downloadUrl` keeps this name.
+
+The Evidence API limits how many recording downloads a tenant can have pending at the same time. When you exceed it, the request returns `429` with the `RATE_LIMIT_EXCEEDED` code and a `Retry-After` header. Wait that many seconds, or until a pending download finishes, then retry. This limit is separate from the tenant [rate limit](/prisma-browser/guide/system-limits#rate-limit).
+
+---
+
+## Errors
+
+Errors use this format:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "startTime must not be after endTime",
+    "timestamp": "2026-01-15T10:00:00Z"
+  }
+}
+```
+
+| Status | `code` | When |
+|---|---|---|
+| `400` | `VALIDATION_ERROR` | A parameter is missing or invalid, the cursor is invalid, `startTime` is after `endTime`, or the event or session ID is malformed. |
+| `404` | `NOT_FOUND` | Download only: no screenshot or recording exists for the ID. |
+| `429` | `RATE_LIMIT_EXCEEDED` | Recording download only: the tenant has too many recording downloads pending. Retry after the number of seconds in the `Retry-After` header. |
+| `500` | `INTERNAL_ERROR` or `RESPONSE_TOO_LARGE` | An unexpected error occurred, or the response exceeds the service limit. Lower `limit` on `RESPONSE_TOO_LARGE`. |
+
+See [Errors](/prisma-browser/guide/errors) for the statuses every endpoint can return.
+
+---
+
+## Endpoint reference
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/evidences/screenshots` | [List screenshots](/prisma-browser/api/list-screenshots) of a user in a time range |
+| `GET` | `/evidences/recordings` | [List recordings](/prisma-browser/api/list-recordings) of a user in a time range |
+| `GET` | `/evidences/screenshots/{eventId}/download` | Get a signed download URL for a [screenshot](/prisma-browser/api/download-screenshot-evidence) |
+| `GET` | `/evidences/recordings/{sessionId}/download` | Get a signed download URL for a [recording](/prisma-browser/api/download-recording-evidence) |
+
+All paths are under the `/seb-api/v1` base.
+
+---
+
+## Related
+- Building blocks: [Users](/prisma-browser/guide/users), [Devices](/prisma-browser/guide/devices)
+- Concepts: [Pagination](/prisma-browser/guide/pagination), [Preview features](/prisma-browser/guide/preview-features)

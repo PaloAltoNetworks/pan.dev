@@ -1,0 +1,3573 @@
+components:
+  schemas:
+    AnalysisType:
+      description: 'How a vulnerability was produced: by a static scanner or by WildFire
+        dynamic analysis.'
+      enum:
+      - static
+      - dynamic
+      title: AnalysisType
+      type: string
+    ArtifactOverrideCreateRequestSchema:
+      additionalProperties: false
+      example:
+        artifact_name: my-trusted-skill
+        artifact_type: SKILL
+        decision: ALLOW
+        fingerprint: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+        reason: Reviewed and trusted by the security team
+        trusted_by: security-team@example.com
+      properties:
+        artifact_name:
+          maxLength: 256
+          title: Artifact Name
+          type: string
+        artifact_type:
+          description: Always SKILL -- artifact overrides are supported for skill
+            artifacts only.
+          enum:
+          - SKILL
+          type: string
+        decision:
+          $ref: '#/components/schemas/OverrideDecision'
+        fingerprint:
+          title: Fingerprint
+          type: string
+        original_scan_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Original Scan Uuid
+        reason:
+          anyOf:
+          - maxLength: 1024
+            type: string
+          - type: 'null'
+          title: Reason
+        trusted_by:
+          maxLength: 256
+          title: Trusted By
+          type: string
+      required:
+      - artifact_type
+      - artifact_name
+      - fingerprint
+      - decision
+      - trusted_by
+      title: ArtifactOverrideCreateRequestSchema
+      type: object
+    ArtifactOverrideResponseSchema:
+      example:
+        artifact_name: my-trusted-skill
+        artifact_type: SKILL
+        created_at: '2026-01-01T00:00:00Z'
+        created_by: 550e8400-e29b-41d4-a716-446655440001
+        decision: ALLOW
+        fingerprint: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+        reason: Reviewed and trusted by the security team
+        trusted_by: security-team@example.com
+        tsg_id: example-tsg-id
+        updated_at: '2026-01-01T00:00:00Z'
+        uuid: 550e8400-e29b-41d4-a716-446655440000
+        version: 0
+      properties:
+        artifact_name:
+          title: Artifact Name
+          type: string
+        artifact_type:
+          anyOf:
+          - enum:
+            - SKILL
+            type: string
+          - type: string
+          title: Artifact Type
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        created_by:
+          format: uuid
+          title: Created By
+          type: string
+        decision:
+          anyOf:
+          - $ref: '#/components/schemas/OverrideDecision'
+          - type: string
+          title: Decision
+        fingerprint:
+          title: Fingerprint
+          type: string
+        original_scan_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Original Scan Uuid
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        trusted_by:
+          title: Trusted By
+          type: string
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - uuid
+      - tsg_id
+      - created_at
+      - updated_at
+      - artifact_type
+      - artifact_name
+      - fingerprint
+      - decision
+      - reason
+      - original_scan_uuid
+      - created_by
+      - trusted_by
+      - version
+      title: ArtifactOverrideResponseSchema
+      type: object
+    ArtifactSGSummarySchema:
+      description: 'Per-child rollup nested in SCSG responses. Deliberately has no
+
+        name/description: a MODEL child''s name is server-generated/internal-only
+
+        (see ArtifactSecurityGroupCreateRequestSchema) and SKILL carries none at
+
+        all -- neither is meant to be a client-facing identifier. Use
+
+        artifact_sg_uuid/source_type to tell children apart instead.'
+      properties:
+        artifact_sg_uuid:
+          format: uuid
+          title: Artifact Sg Uuid
+          type: string
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+        enabled_rule_count:
+          title: Enabled Rule Count
+          type: integer
+        source_type:
+          anyOf:
+          - $ref: '#/components/schemas/SourceType'
+          - type: 'null'
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/ModelSecurityGroupState'
+          - type: string
+          title: State
+        version:
+          title: Version
+          type: integer
+      required:
+      - artifact_type
+      - artifact_sg_uuid
+      - state
+      - version
+      - enabled_rule_count
+      title: ArtifactSGSummarySchema
+      type: object
+    ArtifactSecurityGroupCreateRequestSchema:
+      additionalProperties: false
+      description: 'Shared create-payload shape for both MODEL and SKILL children
+        under an
+
+        SCSG (SCSG-specific -- not used by the legacy /v1/security-groups* API,
+
+        which keeps its own ModelSecurityGroupCreateRequestSchema untouched).
+
+
+        name/description are never client-settable here: a MODEL child''s are
+
+        server-generated (`{tsg_id}-{source_type}`, blank description); SKILL
+
+        carries none at all (matching ModelSecurityGroup''s existing
+
+        SKILL-has-no-SG-level-metadata convention).
+
+
+        source_type is required on both, but only meaningful for MODEL -- a SKILL
+
+        payload''s source_type is accepted and ignored; the backend always
+
+        persists SourceType.LOCAL for SKILL regardless of what''s sent.
+
+
+        rule_configurations is validated and applied for both, against the
+
+        catalog rules of the child''s artifact type.'
+      properties:
+        rule_configurations:
+          additionalProperties:
+            $ref: '#/components/schemas/RuleConfigurationSchema'
+          description: Keys in this dictionary should be rule UUIDs to customize upon
+            creation of the artifact security group.
+          propertyNames:
+            maxLength: 64
+          title: Rule Configurations
+          type: object
+        source_type:
+          $ref: '#/components/schemas/SourceType'
+          description: Where this child's content comes from. Required for both MODEL
+            and SKILL, but only meaningful for MODEL -- a SKILL payload's source_type
+            is accepted and ignored.
+      required:
+      - source_type
+      title: ArtifactSecurityGroupCreateRequestSchema
+      type: object
+    BatchAssignCustomRuleRequestSchema:
+      additionalProperties: false
+      properties:
+        assignments:
+          items:
+            $ref: '#/components/schemas/CustomRuleAssignmentSchema'
+          maxItems: 50
+          minItems: 1
+          title: Assignments
+          type: array
+      required:
+      - assignments
+      title: BatchAssignCustomRuleRequestSchema
+      type: object
+    BatchAssignCustomRuleResponseSchema:
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/CustomRuleAssignmentResultSchema'
+          title: Results
+          type: array
+      required:
+      - results
+      title: BatchAssignCustomRuleResponseSchema
+      type: object
+    ConditionGroup-Input:
+      additionalProperties: false
+      properties:
+        conditions:
+          items:
+            oneOf:
+            - $ref: '#/components/schemas/LabelCondition'
+            - $ref: '#/components/schemas/RuleResultCondition'
+            - $ref: '#/components/schemas/ConditionGroup-Input'
+          minItems: 2
+          title: Conditions
+          type: array
+        operator:
+          enum:
+          - and
+          - or
+          title: Operator
+          type: string
+      required:
+      - operator
+      - conditions
+      title: ConditionGroup
+      type: object
+    ConditionGroup-Output:
+      additionalProperties: false
+      properties:
+        conditions:
+          items:
+            oneOf:
+            - $ref: '#/components/schemas/LabelCondition'
+            - $ref: '#/components/schemas/RuleResultCondition'
+            - $ref: '#/components/schemas/ConditionGroup-Output'
+          minItems: 2
+          title: Conditions
+          type: array
+        operator:
+          enum:
+          - and
+          - or
+          title: Operator
+          type: string
+      required:
+      - operator
+      - conditions
+      title: ConditionGroup
+      type: object
+    CursorPaginationSchema:
+      properties:
+        next_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Token
+      title: CursorPaginationSchema
+      type: object
+    CustomRuleAssignmentResultSchema:
+      properties:
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        rule_instance_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Rule Instance Uuid
+        security_group_uuid:
+          format: uuid
+          title: Security Group Uuid
+          type: string
+        status:
+          title: Status
+          type: string
+      required:
+      - security_group_uuid
+      - status
+      title: CustomRuleAssignmentResultSchema
+      type: object
+    CustomRuleAssignmentSchema:
+      additionalProperties: false
+      properties:
+        security_group_uuid:
+          format: uuid
+          title: Security Group Uuid
+          type: string
+        state:
+          $ref: '#/components/schemas/RuleState'
+      required:
+      - security_group_uuid
+      - state
+      title: CustomRuleAssignmentSchema
+      type: object
+    CustomRuleCreateRequestSchema:
+      additionalProperties: false
+      properties:
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          default: MODEL
+          description: Artifact family for the rule. Only MODEL is supported for now.
+        compatible_sources:
+          items:
+            $ref: '#/components/schemas/SourceType'
+          minItems: 1
+          title: Compatible Sources
+          type: array
+        condition:
+          oneOf:
+          - $ref: '#/components/schemas/LabelCondition'
+          - $ref: '#/components/schemas/RuleResultCondition'
+          - $ref: '#/components/schemas/ConditionGroup-Input'
+          title: Condition
+        description:
+          default: ''
+          maxLength: 1000
+          title: Description
+          type: string
+        name:
+          maxLength: 255
+          minLength: 1
+          title: Name
+          type: string
+        remediation_message:
+          anyOf:
+          - maxLength: 4096
+            type: string
+          - type: 'null'
+          title: Remediation Message
+        rule_action:
+          default: FAIL
+          enum:
+          - FAIL
+          - PASS
+          title: Rule Action
+          type: string
+        violation_message:
+          maxLength: 4096
+          minLength: 1
+          title: Violation Message
+          type: string
+      required:
+      - name
+      - compatible_sources
+      - condition
+      - violation_message
+      title: CustomRuleCreateRequestSchema
+      type: object
+    CustomRuleInstanceSummarySchema:
+      description: Lightweight custom rule info nested in rule instance responses
+      properties:
+        description:
+          title: Description
+          type: string
+        name:
+          title: Name
+          type: string
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - name
+      - description
+      title: CustomRuleInstanceSummarySchema
+      type: object
+    CustomRuleListItemSchema:
+      properties:
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          description: Artifact family this rule belongs to
+        compatible_sources:
+          items:
+            $ref: '#/components/schemas/SourceType'
+          title: Compatible Sources
+          type: array
+        condition:
+          anyOf:
+          - oneOf:
+            - $ref: '#/components/schemas/LabelCondition'
+            - $ref: '#/components/schemas/RuleResultCondition'
+            - $ref: '#/components/schemas/ConditionGroup-Output'
+          - type: 'null'
+          description: 'The rule''s condition tree. Null when reading a historical
+            snapshot (via ?generation=N): the snapshot stores only the compiled policy,
+            not the source condition.'
+          title: Condition
+        created_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: When the rule was created. Null when reading a historical snapshot
+            (via ?generation=N), which does not capture this timestamp.
+          title: Created At
+        created_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Created By
+        description:
+          title: Description
+          type: string
+        enabled_security_group_count:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: 0
+          description: Number of security groups that currently have this rule enabled.
+            A security group with several model sources counts once. Null when reading
+            a historical snapshot (via ?generation=N), since the count is a live value
+            not captured in the snapshot.
+          title: Enabled Security Group Count
+        is_archived:
+          title: Is Archived
+          type: boolean
+        name:
+          title: Name
+          type: string
+        remediation_message:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Remediation Message
+        rule_action:
+          anyOf:
+          - enum:
+            - FAIL
+            - PASS
+            type: string
+          - type: 'null'
+          description: 'The rule''s action. Null when reading a historical snapshot
+            (via ?generation=N): it is compiled into the policy and not carried in
+            the snapshot.'
+          title: Rule Action
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: When the rule was last updated. Null when reading a historical
+            snapshot (via ?generation=N), which does not capture this timestamp.
+          title: Updated At
+        updated_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Updated By
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+        violation_message:
+          title: Violation Message
+          type: string
+      required:
+      - uuid
+      - tsg_id
+      - name
+      - description
+      - compatible_sources
+      - violation_message
+      - remediation_message
+      - is_archived
+      - artifact_type
+      - created_by
+      - updated_by
+      title: CustomRuleListItemSchema
+      type: object
+    CustomRuleResponseSchema:
+      properties:
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          description: Artifact family this rule belongs to
+        compatible_sources:
+          items:
+            $ref: '#/components/schemas/SourceType'
+          title: Compatible Sources
+          type: array
+        condition:
+          anyOf:
+          - oneOf:
+            - $ref: '#/components/schemas/LabelCondition'
+            - $ref: '#/components/schemas/RuleResultCondition'
+            - $ref: '#/components/schemas/ConditionGroup-Output'
+          - type: 'null'
+          description: 'The rule''s condition tree. Null when reading a historical
+            snapshot (via ?generation=N): the snapshot stores only the compiled policy,
+            not the source condition.'
+          title: Condition
+        created_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: When the rule was created. Null when reading a historical snapshot
+            (via ?generation=N), which does not capture this timestamp.
+          title: Created At
+        created_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Created By
+        description:
+          title: Description
+          type: string
+        is_archived:
+          title: Is Archived
+          type: boolean
+        name:
+          title: Name
+          type: string
+        remediation_message:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Remediation Message
+        rule_action:
+          anyOf:
+          - enum:
+            - FAIL
+            - PASS
+            type: string
+          - type: 'null'
+          description: 'The rule''s action. Null when reading a historical snapshot
+            (via ?generation=N): it is compiled into the policy and not carried in
+            the snapshot.'
+          title: Rule Action
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: When the rule was last updated. Null when reading a historical
+            snapshot (via ?generation=N), which does not capture this timestamp.
+          title: Updated At
+        updated_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Updated By
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+        violation_message:
+          title: Violation Message
+          type: string
+      required:
+      - uuid
+      - tsg_id
+      - name
+      - description
+      - compatible_sources
+      - violation_message
+      - remediation_message
+      - is_archived
+      - artifact_type
+      - created_by
+      - updated_by
+      title: CustomRuleResponseSchema
+      type: object
+    CustomRuleSecurityGroupSchema:
+      properties:
+        name:
+          title: Name
+          type: string
+        rule_state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: string
+          title: Rule State
+        source_type:
+          $ref: '#/components/schemas/SourceType'
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - name
+      - source_type
+      - rule_state
+      title: CustomRuleSecurityGroupSchema
+      type: object
+    CustomRuleUpdateRequestSchema:
+      additionalProperties: false
+      properties:
+        condition:
+          anyOf:
+          - oneOf:
+            - $ref: '#/components/schemas/LabelCondition'
+            - $ref: '#/components/schemas/RuleResultCondition'
+            - $ref: '#/components/schemas/ConditionGroup-Input'
+          - type: 'null'
+          title: Condition
+        description:
+          anyOf:
+          - maxLength: 1000
+            type: string
+          - type: 'null'
+          title: Description
+        name:
+          anyOf:
+          - maxLength: 255
+            minLength: 1
+            type: string
+          - type: 'null'
+          title: Name
+        remediation_message:
+          anyOf:
+          - maxLength: 4096
+            type: string
+          - type: 'null'
+          title: Remediation Message
+        rule_action:
+          anyOf:
+          - enum:
+            - FAIL
+            - PASS
+            type: string
+          - type: 'null'
+          title: Rule Action
+        violation_message:
+          anyOf:
+          - maxLength: 4096
+            minLength: 1
+            type: string
+          - type: 'null'
+          title: Violation Message
+      title: CustomRuleUpdateRequestSchema
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    LabelCondition:
+      additionalProperties: false
+      properties:
+        key:
+          maxLength: 255
+          minLength: 1
+          title: Key
+          type: string
+        operator:
+          enum:
+          - equals
+          - not_equals
+          - exists
+          - not_exists
+          title: Operator
+          type: string
+        type:
+          const: label
+          title: Type
+          type: string
+        value:
+          anyOf:
+          - maxLength: 1024
+            type: string
+          - type: 'null'
+          title: Value
+      required:
+      - type
+      - key
+      - operator
+      title: LabelCondition
+      type: object
+    ListArtifactOverridesResponseSchema:
+      properties:
+        artifact_overrides:
+          items:
+            $ref: '#/components/schemas/ArtifactOverrideResponseSchema'
+          title: Artifact Overrides
+          type: array
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+      required:
+      - pagination
+      - artifact_overrides
+      title: ListArtifactOverridesResponseSchema
+      type: object
+    ListCustomRuleSecurityGroupsResponseSchema:
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+        security_groups:
+          items:
+            $ref: '#/components/schemas/CustomRuleSecurityGroupSchema'
+          title: Security Groups
+          type: array
+      required:
+      - pagination
+      - security_groups
+      title: ListCustomRuleSecurityGroupsResponseSchema
+      type: object
+    ListCustomRulesResponseSchema:
+      properties:
+        custom_rules:
+          items:
+            $ref: '#/components/schemas/CustomRuleListItemSchema'
+          title: Custom Rules
+          type: array
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+      required:
+      - pagination
+      - custom_rules
+      title: ListCustomRulesResponseSchema
+      type: object
+    ListModelSecurityGroupsResponseSchema:
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+        security_groups:
+          items:
+            $ref: '#/components/schemas/ModelSecurityGroupListItemSchema'
+          title: Security Groups
+          type: array
+      required:
+      - pagination
+      - security_groups
+      title: ListModelSecurityGroupsResponseSchema
+      type: object
+    ListModelSecurityRuleInstancesResponseSchema:
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+        rule_instances:
+          items:
+            $ref: '#/components/schemas/ModelSecurityRuleInstanceResponseSchema'
+          title: Rule Instances
+          type: array
+      required:
+      - pagination
+      - rule_instances
+      title: ListModelSecurityRuleInstancesResponseSchema
+      type: object
+    ListModelSecurityRulesResponseSchema:
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+        rules:
+          items:
+            $ref: '#/components/schemas/ModelSecurityRuleListItemSchema'
+          title: Rules
+          type: array
+      required:
+      - pagination
+      - rules
+      title: ListModelSecurityRulesResponseSchema
+      type: object
+    ListSupplyChainSecurityGroupsResponseSchema:
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+        supply_chain_security_groups:
+          items:
+            $ref: '#/components/schemas/SupplyChainSecurityGroupListItemSchema'
+          title: Supply Chain Security Groups
+          type: array
+      required:
+      - pagination
+      - supply_chain_security_groups
+      title: ListSupplyChainSecurityGroupsResponseSchema
+      type: object
+    ModelSecurityGroupCreateRequestSchema:
+      additionalProperties: false
+      properties:
+        description:
+          default: ''
+          maxLength: 1000
+          title: Description
+          type: string
+        name:
+          maxLength: 255
+          minLength: 1
+          title: Name
+          type: string
+        rule_configurations:
+          additionalProperties:
+            $ref: '#/components/schemas/RuleConfigurationSchema'
+          description: Keys in this dictionary should be rule UUIDs to customize upon
+            creation of the model security group.
+          propertyNames:
+            maxLength: 64
+          title: Rule Configurations
+          type: object
+        source_type:
+          $ref: '#/components/schemas/SourceType'
+      required:
+      - name
+      - source_type
+      title: ModelSecurityGroupCreateRequestSchema
+      type: object
+    ModelSecurityGroupListItemSchema:
+      properties:
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          default: MODEL
+          description: Artifact family this security group belongs to (MODEL or SKILL)
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        description:
+          title: Description
+          type: string
+        enabled_rule_count:
+          default: 0
+          title: Enabled Rule Count
+          type: integer
+        is_tombstone:
+          description: Indicates whether this security group is deleted
+          title: Is Tombstone
+          type: boolean
+        name:
+          title: Name
+          type: string
+        source_type:
+          $ref: '#/components/schemas/SourceType'
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/ModelSecurityGroupState'
+          - type: string
+          title: State
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - tsg_id
+      - created_at
+      - updated_at
+      - name
+      - description
+      - source_type
+      - state
+      - is_tombstone
+      title: ModelSecurityGroupListItemSchema
+      type: object
+    ModelSecurityGroupResponseSchema:
+      properties:
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          default: MODEL
+          description: Artifact family this security group belongs to (MODEL or SKILL)
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        description:
+          title: Description
+          type: string
+        is_tombstone:
+          description: Indicates whether this security group is deleted
+          title: Is Tombstone
+          type: boolean
+        name:
+          title: Name
+          type: string
+        source_type:
+          $ref: '#/components/schemas/SourceType'
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/ModelSecurityGroupState'
+          - type: string
+          title: State
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - tsg_id
+      - created_at
+      - updated_at
+      - name
+      - description
+      - source_type
+      - state
+      - is_tombstone
+      title: ModelSecurityGroupResponseSchema
+      type: object
+    ModelSecurityGroupState:
+      description: Security group states.
+      enum:
+      - PENDING
+      - ACTIVE
+      title: ModelSecurityGroupState
+      type: string
+    ModelSecurityGroupUpdateRequestSchema:
+      additionalProperties: false
+      properties:
+        description:
+          anyOf:
+          - maxLength: 1000
+            type: string
+          - type: 'null'
+          title: Description
+        name:
+          anyOf:
+          - maxLength: 255
+            minLength: 1
+            type: string
+          - type: 'null'
+          title: Name
+      title: ModelSecurityGroupUpdateRequestSchema
+      type: object
+    ModelSecurityRuleInstanceResponseSchema:
+      description: Instantiated rule schema - actual rules that get evaluated
+      properties:
+        created_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: When the rule instance was created. Null when reading a historical
+            snapshot (via ?generation=N), which does not capture this timestamp.
+          title: Created At
+        created_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Created By
+        custom_rule:
+          anyOf:
+          - $ref: '#/components/schemas/CustomRuleInstanceSummarySchema'
+          - type: 'null'
+        custom_rule_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Custom Rule Uuid
+        field_values:
+          additionalProperties: true
+          description: Dictionary for configuring policies custom settings to applicable
+            policies. Allowed keys are approved_formats, approved_locations, approved_licenses,
+            deny_orgs, and denied_org_models. Values should be a list of strings.
+          propertyNames:
+            $ref: '#/components/schemas/RuleFieldValueKey'
+          title: Field Values
+          type: object
+        rule:
+          anyOf:
+          - $ref: '#/components/schemas/ModelSecurityRuleResponseSchema'
+          - type: 'null'
+        security_group_uuid:
+          format: uuid
+          title: Security Group Uuid
+          type: string
+        security_rule_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Security Rule Uuid
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: string
+          title: State
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: When the rule instance was last updated. Null when reading
+            a historical snapshot (via ?generation=N), which does not capture this
+            timestamp.
+          title: Updated At
+        updated_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Updated By
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - tsg_id
+      - security_group_uuid
+      - state
+      title: ModelSecurityRuleInstanceResponseSchema
+      type: object
+    ModelSecurityRuleInstanceUpdateRequestSchema:
+      additionalProperties: false
+      description: Update rule instance
+      properties:
+        field_values:
+          anyOf:
+          - additionalProperties: true
+            description: Dictionary for configuring policies custom settings to applicable
+              policies. Allowed keys are approved_formats, approved_locations, approved_licenses,
+              deny_orgs, and denied_org_models. Values should be a list of strings.
+            propertyNames:
+              $ref: '#/components/schemas/RuleFieldValueKey'
+            type: object
+          - type: 'null'
+          title: Field Values
+        security_group_uuid:
+          format: uuid
+          title: Security Group Uuid
+          type: string
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: 'null'
+      required:
+      - security_group_uuid
+      title: ModelSecurityRuleInstanceUpdateRequestSchema
+      type: object
+    ModelSecurityRuleListItemSchema:
+      properties:
+        analysis_type:
+          $ref: '#/components/schemas/AnalysisType'
+          description: Whether static or dynamic analysis judges the rule (analysis_type_of_rule).
+          readOnly: true
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          default: MODEL
+          description: Artifact family this rule belongs to
+        compatible_sources:
+          items:
+            $ref: '#/components/schemas/SourceType'
+          title: Compatible Sources
+          type: array
+        constant_values:
+          additionalProperties: true
+          propertyNames:
+            maxLength: 256
+          title: Constant Values
+          type: object
+        default_state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: string
+          title: Default State
+        default_values:
+          additionalProperties: true
+          propertyNames:
+            $ref: '#/components/schemas/RuleFieldValueKey'
+          title: Default Values
+          type: object
+        description:
+          title: Description
+          type: string
+        editable_fields:
+          items:
+            $ref: '#/components/schemas/RuleEditableFieldSchema'
+          title: Editable Fields
+          type: array
+        enabled_security_group_count:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: 0
+          description: Number of security groups that currently have this rule enabled.
+            A security group with several model sources counts once. Null when reading
+            a historical snapshot (via ?generation=N), since the count is a live value
+            not captured in the snapshot.
+          title: Enabled Security Group Count
+        name:
+          title: Name
+          type: string
+        remediation:
+          $ref: '#/components/schemas/RuleRemediationSchema'
+        rule_type:
+          $ref: '#/components/schemas/RuleType'
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - name
+      - description
+      - rule_type
+      - compatible_sources
+      - default_state
+      - remediation
+      - analysis_type
+      title: ModelSecurityRuleListItemSchema
+      type: object
+    ModelSecurityRuleResponseSchema:
+      description: Response schema for model security rules - excludes internal fields
+        like opa_path
+      properties:
+        analysis_type:
+          $ref: '#/components/schemas/AnalysisType'
+          description: Whether static or dynamic analysis judges the rule (analysis_type_of_rule).
+          readOnly: true
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          default: MODEL
+          description: Artifact family this rule belongs to
+        compatible_sources:
+          items:
+            $ref: '#/components/schemas/SourceType'
+          title: Compatible Sources
+          type: array
+        constant_values:
+          additionalProperties: true
+          propertyNames:
+            maxLength: 256
+          title: Constant Values
+          type: object
+        default_state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: string
+          title: Default State
+        default_values:
+          additionalProperties: true
+          propertyNames:
+            $ref: '#/components/schemas/RuleFieldValueKey'
+          title: Default Values
+          type: object
+        description:
+          title: Description
+          type: string
+        editable_fields:
+          items:
+            $ref: '#/components/schemas/RuleEditableFieldSchema'
+          title: Editable Fields
+          type: array
+        name:
+          title: Name
+          type: string
+        remediation:
+          $ref: '#/components/schemas/RuleRemediationSchema'
+        rule_type:
+          $ref: '#/components/schemas/RuleType'
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - name
+      - description
+      - rule_type
+      - compatible_sources
+      - default_state
+      - remediation
+      - analysis_type
+      title: ModelSecurityRuleResponseSchema
+      type: object
+    OverrideDecision:
+      enum:
+      - ALLOW
+      title: OverrideDecision
+      type: string
+    PaginationSchema:
+      properties:
+        total_items:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Total Items
+      title: PaginationSchema
+      type: object
+    PyPIAuthResponseSchema:
+      description: Schema for PyPI authentication response.
+      properties:
+        expires_at:
+          description: Token expiration timestamp in UTC
+          format: date-time
+          title: Expires At
+          type: string
+        url:
+          description: Authenticated Google Artifact Registry URL with embedded token
+          title: Url
+          type: string
+      required:
+      - url
+      - expires_at
+      title: PyPIAuthResponseSchema
+      type: object
+    RuleConfigurationSchema:
+      description: Configuration for customizing a rule during security group creation.
+      properties:
+        field_values:
+          additionalProperties: true
+          description: Dictionary for configuring policies custom settings to applicable
+            policies. Allowed keys are approved_formats, approved_locations, approved_licenses,
+            deny_orgs, and denied_org_models. Values should be a list of strings.
+          propertyNames:
+            $ref: '#/components/schemas/RuleFieldValueKey'
+          title: Field Values
+          type: object
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: 'null'
+          description: Whether to enable this rule for the new security group. Omit
+            to use the rule's default state.
+      title: RuleConfigurationSchema
+      type: object
+    RuleEditableFieldDropdownSchema:
+      properties:
+        label:
+          maxLength: 256
+          title: Label
+          type: string
+        value:
+          maxLength: 256
+          title: Value
+          type: string
+      required:
+      - value
+      - label
+      title: RuleEditableFieldDropdownSchema
+      type: object
+    RuleEditableFieldSchema:
+      properties:
+        attribute_name:
+          maxLength: 256
+          title: Attribute Name
+          type: string
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        display_name:
+          maxLength: 256
+          title: Display Name
+          type: string
+        display_type:
+          $ref: '#/components/schemas/RuleEditableFieldType'
+        dropdown_values:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/RuleEditableFieldDropdownSchema'
+            type: array
+          - type: 'null'
+          title: Dropdown Values
+        type:
+          maxLength: 256
+          title: Type
+          type: string
+      required:
+      - attribute_name
+      - type
+      - display_name
+      - display_type
+      title: RuleEditableFieldSchema
+      type: object
+    RuleEditableFieldType:
+      description: Editable field types are used by rule structure for UI rendering
+      enum:
+      - SELECT
+      - LIST
+      title: RuleEditableFieldType
+      type: string
+    RuleFieldValueKey:
+      enum:
+      - approved_formats
+      - approved_locations
+      - approved_licenses
+      - deny_orgs
+      - denied_org_models
+      - approved_org_models
+      title: RuleFieldValueKey
+      type: string
+    RuleRemediationSchema:
+      description: Remediation steps for each rule
+      properties:
+        description:
+          maxLength: 256
+          title: Description
+          type: string
+        steps:
+          items:
+            maxLength: 1024
+            type: string
+          title: Steps
+          type: array
+        url:
+          maxLength: 256
+          title: Url
+          type: string
+      required:
+      - description
+      - steps
+      - url
+      title: RuleRemediationSchema
+      type: object
+    RuleResultCondition:
+      additionalProperties: false
+      properties:
+        operator:
+          const: equals
+          title: Operator
+          type: string
+        rule_uuid:
+          format: uuid
+          title: Rule Uuid
+          type: string
+        type:
+          const: rule_result
+          title: Type
+          type: string
+        value:
+          enum:
+          - PASSED
+          - FAILED
+          title: Value
+          type: string
+      required:
+      - type
+      - rule_uuid
+      - operator
+      - value
+      title: RuleResultCondition
+      type: object
+    RuleState:
+      description: Rule evaluation states.
+      enum:
+      - DISABLED
+      - ALLOWING
+      - BLOCKING
+      title: RuleState
+      type: string
+    RuleType:
+      description: Rule types for different scanning approaches.
+      enum:
+      - METADATA
+      - ARTIFACT
+      title: RuleType
+      type: string
+    ScsgArtifactOperationSchema:
+      additionalProperties: false
+      description: One entry in a PATCH request's ``operations`` list.
+      properties:
+        artifact_sg_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          description: The child security group this operation targets. Required for
+            UPDATE and DELETE; must be omitted for CREATE.
+          title: Artifact Sg Uuid
+        artifact_type:
+          $ref: '#/components/schemas/ScsgOperationArtifactType'
+          description: 'The artifact type this operation targets: MODEL or SKILL.'
+        operation:
+          $ref: '#/components/schemas/ScsgOperationType'
+          description: 'The kind of change this operation makes: CREATE, UPDATE, or
+            DELETE.'
+        payload:
+          anyOf:
+          - $ref: '#/components/schemas/ArtifactSecurityGroupCreateRequestSchema'
+          - type: 'null'
+          description: The new child's configuration. Required for CREATE; must be
+            omitted for UPDATE and DELETE.
+      required:
+      - operation
+      - artifact_type
+      title: ScsgArtifactOperationSchema
+      type: object
+    ScsgOperationArtifactType:
+      description: Artifact type an SCSG PATCH operation targets. This phase of the
+        SCSG API only supports creating/mutating MODEL and SKILL children.
+      enum:
+      - MODEL
+      - SKILL
+      title: ScsgOperationArtifactType
+      type: string
+    ScsgOperationType:
+      description: Kind of mutation one entry in an SCSG PATCH request's ``operations``
+        list performs.
+      enum:
+      - CREATE
+      - UPDATE
+      - DELETE
+      title: ScsgOperationType
+      type: string
+    ScsgRuleInstanceListResponseSchema:
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationSchema'
+        rule_instances:
+          items:
+            $ref: '#/components/schemas/ScsgRuleInstanceResponseSchema'
+          title: Rule Instances
+          type: array
+      required:
+      - pagination
+      - rule_instances
+      title: ScsgRuleInstanceListResponseSchema
+      type: object
+    ScsgRuleInstancePatchItemSchema:
+      additionalProperties: false
+      description: 'One entry in ScsgRuleInstancesBulkPatchRequestSchema''s rule_instances
+        map.
+
+        No security_group_uuid here -- the map key (a rule_instance_uuid) already
+
+        disambiguates which instance/group this entry targets.'
+      properties:
+        field_values:
+          anyOf:
+          - additionalProperties: true
+            description: Dictionary for configuring policies custom settings to applicable
+              policies. Allowed keys are approved_formats, approved_locations, approved_licenses,
+              deny_orgs, and denied_org_models. Values should be a list of strings.
+            propertyNames:
+              $ref: '#/components/schemas/RuleFieldValueKey'
+            type: object
+          - type: 'null'
+          title: Field Values
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: 'null'
+          description: The rule instance's new state. Omit to leave it unchanged.
+      title: ScsgRuleInstancePatchItemSchema
+      type: object
+    ScsgRuleInstanceResponseSchema:
+      description: 'Same fields as ModelSecurityRuleInstanceResponseSchema, plus an
+        explicit
+
+        artifact_type: a single response here can mix MODEL and SKILL instances, so
+
+        callers need to know which artifact family governs each one. security_group_uuid
+
+        (inherited from ModelSecurityRuleInstanceBaseSchema) identifies which specific
+
+        child security group the instance belongs to.'
+      properties:
+        artifact_type:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        created_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Created By
+        custom_rule:
+          anyOf:
+          - $ref: '#/components/schemas/CustomRuleInstanceSummarySchema'
+          - type: 'null'
+        custom_rule_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Custom Rule Uuid
+        field_values:
+          additionalProperties: true
+          description: Dictionary for configuring policies custom settings to applicable
+            policies. Allowed keys are approved_formats, approved_locations, approved_licenses,
+            deny_orgs, and denied_org_models. Values should be a list of strings.
+          propertyNames:
+            $ref: '#/components/schemas/RuleFieldValueKey'
+          title: Field Values
+          type: object
+        rule:
+          anyOf:
+          - $ref: '#/components/schemas/ModelSecurityRuleResponseSchema'
+          - type: 'null'
+        security_group_uuid:
+          format: uuid
+          title: Security Group Uuid
+          type: string
+        security_rule_uuid:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Security Rule Uuid
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: string
+          title: State
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        updated_by:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Updated By
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+      required:
+      - uuid
+      - tsg_id
+      - created_at
+      - updated_at
+      - security_group_uuid
+      - state
+      - artifact_type
+      title: ScsgRuleInstanceResponseSchema
+      type: object
+    ScsgRuleInstancesBulkPatchRequestSchema:
+      additionalProperties: false
+      properties:
+        rule_instances:
+          additionalProperties:
+            $ref: '#/components/schemas/ScsgRuleInstancePatchItemSchema'
+          description: Rule instances to update, keyed by rule_instance_uuid. Up to
+            100 entries per request.
+          maxProperties: 100
+          propertyNames:
+            format: uuid
+          title: Rule Instances
+          type: object
+      required:
+      - rule_instances
+      title: ScsgRuleInstancesBulkPatchRequestSchema
+      type: object
+    ScsgRuleInstancesBulkPatchResponseSchema:
+      properties:
+        rule_instances:
+          items:
+            $ref: '#/components/schemas/ScsgRuleInstanceResponseSchema'
+          title: Rule Instances
+          type: array
+      required:
+      - rule_instances
+      title: ScsgRuleInstancesBulkPatchResponseSchema
+      type: object
+    SnapshotVersionListResponseSchema:
+      description: 'A page of snapshot version history, newest first.
+
+
+        Pagination is cursor-based over GCS object generations: pass ``pagination.next_token``
+
+        back as the ``next_token`` query param to fetch the next page. ``None`` when
+        there are
+
+        no more pages.'
+      properties:
+        pagination:
+          $ref: '#/components/schemas/CursorPaginationSchema'
+        versions:
+          items:
+            $ref: '#/components/schemas/SnapshotVersionSchema'
+          title: Versions
+          type: array
+      required:
+      - versions
+      - pagination
+      title: SnapshotVersionListResponseSchema
+      type: object
+    SnapshotVersionSchema:
+      description: One historical version of a GCS-backed snapshot, identified by
+        its generation.
+      properties:
+        generation:
+          title: Generation
+          type: integer
+        timestamp:
+          format: date-time
+          title: Timestamp
+          type: string
+      required:
+      - generation
+      - timestamp
+      title: SnapshotVersionSchema
+      type: object
+    SortByArtifactOverrideField:
+      description: 'Sort fields for the Trusted Artifact List (GET /v1/artifact-overrides).
+
+
+        ``artifact_type``/``fingerprint`` are excluded (a 3-value discriminator
+
+        and a hash both carry no meaningful order); ``updated_at`` is excluded
+
+        since overrides are immutable after creation, so it would just repeat
+
+        ``created_at``.'
+      enum:
+      - artifact_name
+      - trusted_by
+      - created_at
+      title: SortByArtifactOverrideField
+      type: string
+    SortByDateField:
+      enum:
+      - created_at
+      - updated_at
+      title: SortByDateField
+      type: string
+    SortByNameOrDateField:
+      description: 'Sort fields for list endpoints whose rows have a user-facing name
+        column.
+
+
+        A superset of SortByDateField, so an endpoint can widen from date-only
+
+        sorting to name sorting without breaking clients already sending
+
+        created_at / updated_at.
+
+
+        The two date members are repeated rather than inherited because Python
+
+        forbids subclassing an Enum that already defines members -- ``class
+
+        SortByNameOrDateField(SortByDateField)`` raises TypeError. The duplication
+
+        is the language''s price for extending an enum, not an oversight.'
+      enum:
+      - created_at
+      - updated_at
+      - name
+      title: SortByNameOrDateField
+      type: string
+    SortDirection:
+      enum:
+      - asc
+      - desc
+      title: SortDirection
+      type: string
+    SourceType:
+      enum:
+      - LOCAL
+      - HUGGING_FACE
+      - S3
+      - GCS
+      - AZURE
+      - ARTIFACTORY
+      - GITLAB
+      - ALL
+      title: SourceType
+      type: string
+    SupplyChainArtifactType:
+      description: The type of artifact a security group or rule applies to.
+      enum:
+      - MODEL
+      - SKILL
+      title: SupplyChainArtifactType
+      type: string
+    SupplyChainSecurityGroupCreateRequestSchema:
+      additionalProperties: false
+      description: 'Deliberately keeps model_security_groups/skill_security_groups
+        as
+
+        separate, explicitly-named fields rather than one generic
+
+        `artifacts: list[...]` keyed by a type discriminator. Even though both
+
+        fields currently share the same payload shape
+
+        (ArtifactSecurityGroupCreateRequestSchema), a future artifact type is not
+
+        guaranteed to fit that same shape -- keeping each artifact type as its own
+
+        named field leaves room to give a new type its own request schema without
+
+        reshaping this top-level contract or affecting MODEL/SKILL.
+
+
+        skill_security_groups is a list (not a single object) so a future
+
+        relaxation of the one-SKILL-per-SCSG rule doesn''t require a breaking
+
+        request-shape change -- at most one element is allowed today (the SKILL
+
+        singleton cap is unchanged), but it is no longer required: an SCSG needs
+
+        at least one artifact SG of any type (SKILL or MODEL), not specifically
+
+        a SKILL child.'
+      properties:
+        description:
+          default: ''
+          description: A description of the supply chain security group's purpose.
+          maxLength: 1000
+          title: Description
+          type: string
+        model_security_groups:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ArtifactSecurityGroupCreateRequestSchema'
+            type: array
+          - type: 'null'
+          description: MODEL children to create under this supply chain security group.
+            At least one of model_security_groups or skill_security_groups is required.
+          title: Model Security Groups
+        name:
+          description: The supply chain security group's name.
+          maxLength: 255
+          minLength: 1
+          title: Name
+          type: string
+        skill_security_groups:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ArtifactSecurityGroupCreateRequestSchema'
+            maxItems: 1
+            type: array
+          - type: 'null'
+          description: SKILL children to create under this supply chain security group;
+            at most one is allowed. At least one of model_security_groups or skill_security_groups
+            is required.
+          title: Skill Security Groups
+      required:
+      - name
+      title: SupplyChainSecurityGroupCreateRequestSchema
+      type: object
+    SupplyChainSecurityGroupListItemSchema:
+      description: 'List-row shape: deliberately does NOT inherit SupplyChainSecurityGroupResponseSchema''s
+
+        model_security_groups/skill_security_groups -- list queries never populate
+        per-child
+
+        detail (too heavy for a list), so those fields would always be empty/null
+        here. Instead,
+
+        this carries rollups the UI''s list table needs directly.'
+      properties:
+        artifact_sg_count:
+          default: 0
+          title: Artifact Sg Count
+          type: integer
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        description:
+          title: Description
+          type: string
+        enabled_model_rule_count:
+          default: 0
+          title: Enabled Model Rule Count
+          type: integer
+        enabled_skill_rule_count:
+          default: 0
+          title: Enabled Skill Rule Count
+          type: integer
+        is_tombstone:
+          description: Indicates whether this supply chain security group is deleted
+          title: Is Tombstone
+          type: boolean
+        model_source_types:
+          items:
+            $ref: '#/components/schemas/SourceType'
+          title: Model Source Types
+          type: array
+        name:
+          title: Name
+          type: string
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/ModelSecurityGroupState'
+          - type: string
+          title: State
+        total_model_rule_count:
+          default: 0
+          title: Total Model Rule Count
+          type: integer
+        total_skill_rule_count:
+          default: 0
+          title: Total Skill Rule Count
+          type: integer
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - uuid
+      - tsg_id
+      - created_at
+      - updated_at
+      - name
+      - description
+      - state
+      - version
+      - is_tombstone
+      title: SupplyChainSecurityGroupListItemSchema
+      type: object
+    SupplyChainSecurityGroupPatchRequestSchema:
+      additionalProperties: false
+      properties:
+        description:
+          anyOf:
+          - maxLength: 1000
+            type: string
+          - type: 'null'
+          description: The supply chain security group's new description. At least
+            one of name, description, or operations is required.
+          title: Description
+        name:
+          anyOf:
+          - maxLength: 255
+            minLength: 1
+            type: string
+          - type: 'null'
+          description: The supply chain security group's new name. At least one of
+            name, description, or operations is required.
+          title: Name
+        operations:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ScsgArtifactOperationSchema'
+            type: array
+          - type: 'null'
+          description: Create, update, or delete one or more of this supply chain
+            security group's MODEL or SKILL children in a single request. At least
+            one of name, description, or operations is required.
+          title: Operations
+      title: SupplyChainSecurityGroupPatchRequestSchema
+      type: object
+    SupplyChainSecurityGroupResponseSchema:
+      description: 'Mirrors the create schema''s explicit-per-type-field shape rather
+        than
+
+        one generic list, for the same future-extensibility reason: a new
+
+        artifact type can get its own named field (and its own summary schema,
+
+        if ArtifactSGSummarySchema doesn''t fit) without touching how MODEL/SKILL
+
+        are represented here.
+
+
+        skill_security_groups is a list, symmetric with the create schema, so a
+
+        future relaxation of the one-SKILL-per-SCSG rule doesn''t require a
+
+        breaking response-shape change either. No min_length: a SCSG with zero
+
+        live SKILL children is a normal, reachable state (a MODEL-only SCSG, or
+
+        one whose SKILL child was deleted via PATCH while a MODEL child
+
+        remained) -- an SCSG needs at least one artifact SG of any type, not
+
+        specifically a SKILL child.'
+      properties:
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        description:
+          title: Description
+          type: string
+        is_tombstone:
+          description: Indicates whether this supply chain security group is deleted
+          title: Is Tombstone
+          type: boolean
+        model_security_groups:
+          items:
+            $ref: '#/components/schemas/ArtifactSGSummarySchema'
+          title: Model Security Groups
+          type: array
+        name:
+          title: Name
+          type: string
+        skill_security_groups:
+          items:
+            $ref: '#/components/schemas/ArtifactSGSummarySchema'
+          maxItems: 1
+          title: Skill Security Groups
+          type: array
+        state:
+          anyOf:
+          - $ref: '#/components/schemas/ModelSecurityGroupState'
+          - type: string
+          title: State
+        tsg_id:
+          maxLength: 64
+          title: Tsg Id
+          type: string
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        uuid:
+          format: uuid
+          title: Uuid
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - uuid
+      - tsg_id
+      - created_at
+      - updated_at
+      - name
+      - description
+      - state
+      - version
+      - is_tombstone
+      title: SupplyChainSecurityGroupResponseSchema
+      type: object
+    ValidationError:
+      properties:
+        ctx:
+          title: Context
+          type: object
+        input:
+          title: Input
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+      type: object
+info:
+  description: Supply Chain Management API - Configure and manage security groups and rules for AI artifact scanning.
+  title: Supply Chain Security Management API
+  version: 0.1.0
+openapi: 3.1.0
+paths:
+  /v1/artifact-overrides:
+    get:
+      description: List artifact overrides
+      operationId: list_artifact_overrides_v1_artifact_overrides_get
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          minimum: 0
+          title: Skip
+          type: integer
+      - description: Field to sort by
+        in: query
+        name: sort_field
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortByArtifactOverrideField'
+          default: created_at
+          description: Field to sort by
+      - description: Direction to sort sort_field by
+        in: query
+        name: sort_dir
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortDirection'
+          default: desc
+          description: Direction to sort sort_field by
+      - description: Filter by artifact type
+        in: query
+        name: artifact_type
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/SupplyChainArtifactType'
+          - type: 'null'
+          description: Filter by artifact type
+          title: Artifact Type
+      - description: Filter by artifact name (case-insensitive substring)
+        in: query
+        name: artifact_name
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by artifact name (case-insensitive substring)
+          title: Artifact Name
+      - description: Filter by exact fingerprint
+        in: query
+        name: fingerprint
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by exact fingerprint
+          title: Fingerprint
+      - description: Filter by the email that trusted the artifact (case-insensitive
+          substring)
+        in: query
+        name: trusted_by
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by the email that trusted the artifact (case-insensitive
+            substring)
+          title: Trusted By
+      - description: 'Single-box search: matches artifact name OR trusting email (case-insensitive
+          substring; broadens, unlike the typed filters which narrow).'
+        in: query
+        name: q
+        required: false
+        schema:
+          anyOf:
+          - minLength: 3
+            type: string
+          - type: 'null'
+          description: 'Single-box search: matches artifact name OR trusting email
+            (case-insensitive substring; broadens, unlike the typed filters which
+            narrow).'
+          title: Q
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListArtifactOverridesResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Artifact Overrides
+      tags:
+      - Artifact Overrides
+    post:
+      description: Create an artifact override (trusted artifact). Enabled for SKILL
+        artifacts only -- other artifact types return 422.
+      operationId: create_artifact_override_v1_artifact_overrides_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtifactOverrideCreateRequestSchema'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtifactOverrideResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Create Artifact Override
+      tags:
+      - Artifact Overrides
+  /v1/artifact-overrides/{override_uuid}:
+    delete:
+      description: Delete an artifact override
+      operationId: delete_artifact_override_v1_artifact_overrides__override_uuid__delete
+      parameters:
+      - description: Artifact override UUID
+        in: path
+        name: override_uuid
+        required: true
+        schema:
+          description: Artifact override UUID
+          format: uuid
+          title: Override Uuid
+          type: string
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Delete Artifact Override
+      tags:
+      - Artifact Overrides
+    get:
+      description: Get an artifact override by id
+      operationId: get_artifact_override_v1_artifact_overrides__override_uuid__get
+      parameters:
+      - description: Artifact override UUID
+        in: path
+        name: override_uuid
+        required: true
+        schema:
+          description: Artifact override UUID
+          format: uuid
+          title: Override Uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtifactOverrideResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Get Artifact Override
+      tags:
+      - Artifact Overrides
+  /v1/custom-rules:
+    get:
+      description: List custom rules for the tenant, or fetch a specific custom rules
+        snapshot version when generation is provided
+      operationId: list_custom_rules_v1_custom_rules_get
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 10
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          minimum: 0
+          title: Skip
+          type: integer
+      - in: query
+        name: sort_field
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortByDateField'
+          default: created_at
+      - in: query
+        name: sort_dir
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortDirection'
+          default: desc
+      - in: query
+        name: is_archived
+        required: false
+        schema:
+          default: false
+          title: Is Archived
+          type: boolean
+      - in: query
+        name: search_query
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 255
+            type: string
+          - type: 'null'
+          title: Search Query
+      - in: query
+        name: source_types
+        required: false
+        schema:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/SourceType'
+            type: array
+          - type: 'null'
+          title: Source Types
+      - description: GCS object generation of the custom rules snapshot to fetch.
+          When set, returns that historical snapshot version instead of the current
+          custom rule list. Only artifact_type applies on a historical read; other
+          filters are ignored.
+        in: query
+        name: generation
+        required: false
+        schema:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          description: GCS object generation of the custom rules snapshot to fetch.
+            When set, returns that historical snapshot version instead of the current
+            custom rule list. Only artifact_type applies on a historical read; other
+            filters are ignored.
+          title: Generation
+      - description: Which artifact type's data to read. Defaults to MODEL.
+        in: query
+        name: artifact_type
+        required: false
+        schema:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          default: MODEL
+          description: Which artifact type's data to read. Defaults to MODEL.
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListCustomRulesResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Custom Rules
+      tags:
+      - Custom Rules
+    post:
+      description: Create a custom rule
+      operationId: create_custom_rule_v1_custom_rules_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomRuleCreateRequestSchema'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomRuleResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Create Custom Rule
+      tags:
+      - Custom Rules
+  /v1/custom-rules/versions:
+    get:
+      description: List custom rules snapshot versions (generations), newest first
+      operationId: list_custom_rules_versions_v1_custom_rules_versions_get
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: next_token
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Token
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotVersionListResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Custom Rules Versions
+      tags:
+      - Custom Rules
+  /v1/custom-rules/{custom_rule_uuid}:
+    get:
+      description: Get a custom rule by UUID
+      operationId: get_custom_rule_v1_custom_rules__custom_rule_uuid__get
+      parameters:
+      - in: path
+        name: custom_rule_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Custom Rule Uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomRuleResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Get Custom Rule
+      tags:
+      - Custom Rules
+    put:
+      description: Update a custom rule
+      operationId: update_custom_rule_v1_custom_rules__custom_rule_uuid__put
+      parameters:
+      - in: path
+        name: custom_rule_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Custom Rule Uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomRuleUpdateRequestSchema'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomRuleResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Update Custom Rule
+      tags:
+      - Custom Rules
+  /v1/custom-rules/{custom_rule_uuid}/archive:
+    post:
+      description: Archive a custom rule
+      operationId: archive_custom_rule_v1_custom_rules__custom_rule_uuid__archive_post
+      parameters:
+      - in: path
+        name: custom_rule_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Custom Rule Uuid
+          type: string
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Archive Custom Rule
+      tags:
+      - Custom Rules
+  /v1/custom-rules/{custom_rule_uuid}/security-groups:
+    get:
+      description: List security groups assigned to a custom rule
+      operationId: list_custom_rule_security_groups_v1_custom_rules__custom_rule_uuid__security_groups_get
+      parameters:
+      - in: path
+        name: custom_rule_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Custom Rule Uuid
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 10
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          minimum: 0
+          title: Skip
+          type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListCustomRuleSecurityGroupsResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Custom Rule Security Groups
+      tags:
+      - Custom Rules
+    post:
+      description: Batch assign a custom rule to security groups
+      operationId: batch_assign_custom_rule_v1_custom_rules__custom_rule_uuid__security_groups_post
+      parameters:
+      - in: path
+        name: custom_rule_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Custom Rule Uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchAssignCustomRuleRequestSchema'
+        required: true
+      responses:
+        '207':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchAssignCustomRuleResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Batch Assign Custom Rule
+      tags:
+      - Custom Rules
+  /v1/custom-rules/{custom_rule_uuid}/security-groups/{sg_uuid}:
+    delete:
+      description: Remove a custom rule assignment from a security group
+      operationId: remove_custom_rule_assignment_v1_custom_rules__custom_rule_uuid__security_groups__sg_uuid__delete
+      parameters:
+      - in: path
+        name: custom_rule_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Custom Rule Uuid
+          type: string
+      - in: path
+        name: sg_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Sg Uuid
+          type: string
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Remove Custom Rule Assignment
+      tags:
+      - Custom Rules
+  /v1/custom-rules/{custom_rule_uuid}/unarchive:
+    post:
+      description: Restore an archived custom rule
+      operationId: unarchive_custom_rule_v1_custom_rules__custom_rule_uuid__unarchive_post
+      parameters:
+      - in: path
+        name: custom_rule_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Custom Rule Uuid
+          type: string
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Unarchive Custom Rule
+      tags:
+      - Custom Rules
+  /v1/pypi/authenticate:
+    get:
+      description: Get Google Artifact Registry URL for PyPI access
+      operationId: get_pypi_url_v1_pypi_authenticate_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PyPIAuthResponseSchema'
+          description: Successful Response
+      summary: Get Pypi Url
+      tags:
+      - PyPI Authentication
+  /v1/security-groups:
+    get:
+      description: List security groups
+      operationId: list_security_groups_v1_security_groups_get
+      parameters:
+      - description: Number of items to skip
+        in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          description: Number of items to skip
+          minimum: 0
+          title: Skip
+          type: integer
+      - description: Number of items to return
+        in: query
+        name: limit
+        required: false
+        schema:
+          anyOf:
+          - maximum: 100
+            minimum: 1
+            type: integer
+          - type: 'null'
+          default: 50
+          description: Number of items to return
+          title: Limit
+      - description: Field to sort by
+        in: query
+        name: sort_field
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortByNameOrDateField'
+          default: created_at
+          description: Field to sort by
+      - description: Direction to sort sort_field by
+        in: query
+        name: sort_dir
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortDirection'
+          default: desc
+          description: Direction to sort sort_field by
+      - description: Filter by source types
+        in: query
+        name: source_types
+        required: false
+        schema:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/SourceType'
+            type: array
+          - type: 'null'
+          description: Filter by source types
+          title: Source Types
+      - description: Search term (matches UUID or Name)
+        in: query
+        name: search_query
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 1000
+            minLength: 3
+            type: string
+          - type: 'null'
+          description: Search term (matches UUID or Name)
+          title: Search Query
+      - description: A list of rule UUIDs to filter by. Only security groups with
+          one of these rules set to ALLOWING or BLOCKING will be returned.
+        in: query
+        name: enabled_rules
+        required: false
+        schema:
+          anyOf:
+          - items:
+              format: uuid
+              type: string
+            type: array
+          - type: 'null'
+          description: A list of rule UUIDs to filter by. Only security groups with
+            one of these rules set to ALLOWING or BLOCKING will be returned.
+          title: Enabled Rules
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListModelSecurityGroupsResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Security Groups
+      tags:
+      - Model Security Groups
+    post:
+      description: Create a new Model Security Group
+      operationId: create_security_group_v1_security_groups_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelSecurityGroupCreateRequestSchema'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSecurityGroupResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Create Security Group
+      tags:
+      - Model Security Groups
+  /v1/security-groups/{security_group_uuid}/rule-instances:
+    get:
+      description: List rule instances for a security group, or fetch the rule instances
+        from a specific security-group snapshot version when generation is provided
+      operationId: list_rule_instances_v1_security_groups__security_group_uuid__rule_instances_get
+      parameters:
+      - description: Security group UUID
+        in: path
+        name: security_group_uuid
+        required: true
+        schema:
+          description: Security group UUID
+          format: uuid
+          title: Security Group Uuid
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 10
+          title: Limit
+          type: integer
+      - in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          title: Skip
+          type: integer
+      - in: query
+        name: security_rule_uuid
+        required: false
+        schema:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Security Rule Uuid
+      - in: query
+        name: state
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: 'null'
+          title: State
+      - in: query
+        name: is_custom
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Custom
+      - description: GCS object generation of the security-group snapshot to fetch.
+          When set, returns the rule instances as they were in that historical snapshot
+          instead of the current ones. Other filters are ignored on a historical read.
+        in: query
+        name: generation
+        required: false
+        schema:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          description: GCS object generation of the security-group snapshot to fetch.
+            When set, returns the rule instances as they were in that historical snapshot
+            instead of the current ones. Other filters are ignored on a historical
+            read.
+          title: Generation
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListModelSecurityRuleInstancesResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Rule Instances
+      tags:
+      - Model Security Groups
+      - Model Security Rule Instances
+  /v1/security-groups/{security_group_uuid}/rule-instances/versions:
+    get:
+      description: List security-group snapshot versions (generations) for this group's
+        rule instances, newest first
+      operationId: list_rule_instances_versions_v1_security_groups__security_group_uuid__rule_instances_versions_get
+      parameters:
+      - description: Security group UUID
+        in: path
+        name: security_group_uuid
+        required: true
+        schema:
+          description: Security group UUID
+          format: uuid
+          title: Security Group Uuid
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: next_token
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Token
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotVersionListResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Rule Instances Versions
+      tags:
+      - Model Security Groups
+      - Model Security Rule Instances
+  /v1/security-groups/{security_group_uuid}/rule-instances/{rule_instance_uuid}:
+    get:
+      description: Get a rule instance by UUID
+      operationId: get_rule_instance_v1_security_groups__security_group_uuid__rule_instances__rule_instance_uuid__get
+      parameters:
+      - description: Security group UUID
+        in: path
+        name: security_group_uuid
+        required: true
+        schema:
+          description: Security group UUID
+          format: uuid
+          title: Security Group Uuid
+          type: string
+      - description: Rule instance UUID
+        in: path
+        name: rule_instance_uuid
+        required: true
+        schema:
+          description: Rule instance UUID
+          format: uuid
+          title: Rule Instance Uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSecurityRuleInstanceResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Get Rule Instance
+      tags:
+      - Model Security Groups
+      - Model Security Rule Instances
+    put:
+      description: Update a rule instance
+      operationId: update_rule_instance_v1_security_groups__security_group_uuid__rule_instances__rule_instance_uuid__put
+      parameters:
+      - description: Security group UUID
+        in: path
+        name: security_group_uuid
+        required: true
+        schema:
+          description: Security group UUID
+          format: uuid
+          title: Security Group Uuid
+          type: string
+      - description: Rule instance UUID
+        in: path
+        name: rule_instance_uuid
+        required: true
+        schema:
+          description: Rule instance UUID
+          format: uuid
+          title: Rule Instance Uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelSecurityRuleInstanceUpdateRequestSchema'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSecurityRuleInstanceResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Update Rule Instance
+      tags:
+      - Model Security Groups
+      - Model Security Rule Instances
+  /v1/security-groups/{uuid}:
+    delete:
+      description: Soft-delete a security group by id. The security group and its
+        rule instances will no longer appear in list calls, but will be rerievable
+        by UUID.
+      operationId: delete_security_group_v1_security_groups__uuid__delete
+      parameters:
+      - in: path
+        name: uuid
+        required: true
+        schema:
+          format: uuid
+          title: Uuid
+          type: string
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Delete Security Group
+      tags:
+      - Model Security Groups
+    get:
+      description: Get a security group by id
+      operationId: get_security_group_v1_security_groups__uuid__get
+      parameters:
+      - in: path
+        name: uuid
+        required: true
+        schema:
+          format: uuid
+          title: Uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSecurityGroupResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Get Security Group
+      tags:
+      - Model Security Groups
+    put:
+      description: Update a security group
+      operationId: update_security_group_v1_security_groups__uuid__put
+      parameters:
+      - in: path
+        name: uuid
+        required: true
+        schema:
+          format: uuid
+          title: Uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelSecurityGroupUpdateRequestSchema'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSecurityGroupResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Update Security Group
+      tags:
+      - Model Security Groups
+  /v1/security-rules:
+    get:
+      description: List security rules, or fetch a specific PANW rules snapshot version
+        when generation is provided
+      operationId: list_security_rules_v1_security_rules_get
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 10
+          title: Limit
+          type: integer
+      - in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          title: Skip
+          type: integer
+      - in: query
+        name: source_type
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/SourceType'
+          - type: 'null'
+          title: Source Type
+      - description: Search term (matches UUID or Name)
+        in: query
+        name: search_query
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 1000
+            minLength: 3
+            type: string
+          - type: 'null'
+          description: Search term (matches UUID or Name)
+          title: Search Query
+      - description: GCS object generation of the PANW rules snapshot to fetch. When
+          set, returns that historical snapshot version instead of the current rule
+          list.
+        in: query
+        name: generation
+        required: false
+        schema:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          description: GCS object generation of the PANW rules snapshot to fetch.
+            When set, returns that historical snapshot version instead of the current
+            rule list.
+          title: Generation
+      - description: Which artifact type's data to read. Defaults to MODEL.
+        in: query
+        name: artifact_type
+        required: false
+        schema:
+          $ref: '#/components/schemas/SupplyChainArtifactType'
+          default: MODEL
+          description: Which artifact type's data to read. Defaults to MODEL.
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListModelSecurityRulesResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Security Rules
+      tags:
+      - Model Security Rules
+  /v1/security-rules/versions:
+    get:
+      description: List PANW rules snapshot versions (generations), newest first
+      operationId: list_security_rules_versions_v1_security_rules_versions_get
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: next_token
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Token
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotVersionListResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Security Rules Versions
+      tags:
+      - Model Security Rules
+  /v1/security-rules/{uuid}:
+    get:
+      description: Get a security rule by UUID
+      operationId: get_security_rule_v1_security_rules__uuid__get
+      parameters:
+      - in: path
+        name: uuid
+        required: true
+        schema:
+          format: uuid
+          title: Uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSecurityRuleResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Get Security Rule
+      tags:
+      - Model Security Rules
+  /v1/supply-chain-security-groups:
+    get:
+      description: List supply chain security groups
+      operationId: list_supply_chain_security_groups_v1_supply_chain_security_groups_get
+      parameters:
+      - description: Number of items to skip
+        in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          description: Number of items to skip
+          minimum: 0
+          title: Skip
+          type: integer
+      - description: Number of items to return
+        in: query
+        name: limit
+        required: false
+        schema:
+          anyOf:
+          - maximum: 100
+            minimum: 1
+            type: integer
+          - type: 'null'
+          default: 50
+          description: Number of items to return
+          title: Limit
+      - description: Field to sort by
+        in: query
+        name: sort_field
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortByNameOrDateField'
+          default: created_at
+          description: Field to sort by
+      - description: Direction to sort sort_field by
+        in: query
+        name: sort_dir
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortDirection'
+          default: desc
+          description: Direction to sort sort_field by
+      - description: Search term (matches UUID or Name)
+        in: query
+        name: search_query
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 1000
+            minLength: 3
+            type: string
+          - type: 'null'
+          description: Search term (matches UUID or Name)
+          title: Search Query
+      - description: Filter to SCSGs with at least one live MODEL child of one of
+          these source types. 'ALL' alone matches any source type; 'ALL' combined
+          with a concrete value is rejected with 422.
+        in: query
+        name: source_types
+        required: false
+        schema:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/SourceType'
+            maxItems: 8
+            type: array
+          - type: 'null'
+          description: Filter to SCSGs with at least one live MODEL child of one of
+            these source types. 'ALL' alone matches any source type; 'ALL' combined
+            with a concrete value is rejected with 422.
+          title: Source Types
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSupplyChainSecurityGroupsResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Supply Chain Security Groups
+      tags:
+      - Supply Chain Security Groups
+    post:
+      description: Create a new Supply Chain Security Group with at least one of a
+        SKILL child or MODEL children
+      operationId: create_supply_chain_security_group_v1_supply_chain_security_groups_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplyChainSecurityGroupCreateRequestSchema'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyChainSecurityGroupResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Create Supply Chain Security Group
+      tags:
+      - Supply Chain Security Groups
+  /v1/supply-chain-security-groups/{scsg_uuid}:
+    delete:
+      description: Soft-delete a supply chain security group and cascade-tombstone
+        its children
+      operationId: delete_supply_chain_security_group_v1_supply_chain_security_groups__scsg_uuid__delete
+      parameters:
+      - in: path
+        name: scsg_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Scsg Uuid
+          type: string
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Delete Supply Chain Security Group
+      tags:
+      - Supply Chain Security Groups
+    get:
+      description: Get a supply chain security group by id, with nested child summaries
+      operationId: get_supply_chain_security_group_v1_supply_chain_security_groups__scsg_uuid__get
+      parameters:
+      - in: path
+        name: scsg_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Scsg Uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyChainSecurityGroupResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Get Supply Chain Security Group
+      tags:
+      - Supply Chain Security Groups
+    patch:
+      description: Update a supply chain security group's metadata and/or its children
+      operationId: patch_supply_chain_security_group_v1_supply_chain_security_groups__scsg_uuid__patch
+      parameters:
+      - in: path
+        name: scsg_uuid
+        required: true
+        schema:
+          format: uuid
+          title: Scsg Uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplyChainSecurityGroupPatchRequestSchema'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyChainSecurityGroupResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Patch Supply Chain Security Group
+      tags:
+      - Supply Chain Security Groups
+  /v1/supply-chain-security-groups/{scsg_uuid}/rule-instances:
+    get:
+      description: List rule instances across every live (non-tombstoned) MODEL and
+        SKILL child artifact security group of a supply chain security group
+      operationId: list_scsg_rule_instances_v1_supply_chain_security_groups__scsg_uuid__rule_instances_get
+      parameters:
+      - description: Supply chain security group UUID
+        in: path
+        name: scsg_uuid
+        required: true
+        schema:
+          description: Supply chain security group UUID
+          format: uuid
+          title: Scsg Uuid
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 10
+          title: Limit
+          type: integer
+      - in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          title: Skip
+          type: integer
+      - in: query
+        name: artifact_type
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/SupplyChainArtifactType'
+          - type: 'null'
+          title: Artifact Type
+      - in: query
+        name: security_rule_uuid
+        required: false
+        schema:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Security Rule Uuid
+      - in: query
+        name: state
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/RuleState'
+          - type: 'null'
+          title: State
+      - in: query
+        name: is_custom
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Custom
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScsgRuleInstanceListResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: List Scsg Rule Instances
+      tags:
+      - Supply Chain Security Group Rule Instances
+    patch:
+      description: 'Bulk update rule instances'' state/field_values across this supply
+        chain security group''s live (non-tombstoned) MODEL and SKILL children. Every
+        entry is validated before any row is mutated: if one entry is invalid, no
+        entry is applied.'
+      operationId: bulk_patch_scsg_rule_instances_v1_supply_chain_security_groups__scsg_uuid__rule_instances_patch
+      parameters:
+      - description: Supply chain security group UUID
+        in: path
+        name: scsg_uuid
+        required: true
+        schema:
+          description: Supply chain security group UUID
+          format: uuid
+          title: Scsg Uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScsgRuleInstancesBulkPatchRequestSchema'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScsgRuleInstancesBulkPatchResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Bulk Patch Scsg Rule Instances
+      tags:
+      - Supply Chain Security Group Rule Instances
+  /v1/supply-chain-security-groups/{scsg_uuid}/rule-instances/{rule_instance_uuid}:
+    get:
+      description: Get a rule instance by UUID, scoped to this supply chain security
+        group's live (non-tombstoned) children
+      operationId: get_scsg_rule_instance_v1_supply_chain_security_groups__scsg_uuid__rule_instances__rule_instance_uuid__get
+      parameters:
+      - description: Supply chain security group UUID
+        in: path
+        name: scsg_uuid
+        required: true
+        schema:
+          description: Supply chain security group UUID
+          format: uuid
+          title: Scsg Uuid
+          type: string
+      - description: Rule instance UUID
+        in: path
+        name: rule_instance_uuid
+        required: true
+        schema:
+          description: Rule instance UUID
+          format: uuid
+          title: Rule Instance Uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScsgRuleInstanceResponseSchema'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Get Scsg Rule Instance
+      tags:
+      - Supply Chain Security Group Rule Instances
+servers:
+- description: Prisma AIRS Model Security management endpoint
+  url: https://api.sase.paloaltonetworks.com/aims/mgmt

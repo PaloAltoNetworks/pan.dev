@@ -13,117 +13,253 @@ keywords:
 
 Everything we ship for the DLP API, newest first. Pick a date to see exactly what changed, including breaking changes, what you need to do, and links to the affected endpoints.
 
-## July 31st, 2026
+## November 2026
 
-Dlp API: 15 new, 3 removed endpoints.
+### Dlp — Dlp (Updated)
 
-### New
+Additional endpoint and schema updates.
 
-- **Get All Assignees.** New `GET /v1/api/incidents/assignee` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  GET api.paloaltonetworks.com/v1/api/incidents/assignee
-  ```
+See [Dlp APIs](/dlp/api/) for full details.
 
-- **Create or Update Incident Assignee.** New `PUT /v1/api/incidents/assignee` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  PUT api.paloaltonetworks.com/v1/api/incidents/assignee
-  ```
+---
 
-- **Get Assignee by ID.** New `GET /v1/api/incidents/assignee/{assigneeId}` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  GET api.paloaltonetworks.com/v1/api/incidents/assignee/{assigneeId}
-  ```
+### Dlp — Dlp (Updated)
 
-- **Assign Incidents.** New `PUT /v1/api/incidents/{incidentID}/assignee` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  PUT api.paloaltonetworks.com/v1/api/incidents/{incidentID}/assignee
-  ```
+Additional endpoint and schema updates.
 
-- **Remove Incident Notes.** New `DELETE /v1/api/incidents/{incidentID}/notes` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  DELETE api.paloaltonetworks.com/v1/api/incidents/{incidentID}/notes
-  ```
+See [Dlp APIs](/dlp/api/) for full details.
 
-- **Update Inicident Note.** New `PUT /v1/api/incidents/{incidentID}/notes` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  PUT api.paloaltonetworks.com/v1/api/incidents/{incidentID}/notes
-  ```
+## August 2026
 
-- **Update Incident Resolution.** New `PUT /v1/api/incidents/{incidentID}/resolution-status` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  PUT api.paloaltonetworks.com/v1/api/incidents/{incidentID}/resolution-status
-  ```
+### DLP — DLP API Spec (New)
 
-- **Get Reports.** New `GET /v1/public/report/{reportId}` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  GET api.paloaltonetworks.com/v1/public/report/{reportId}
-  ```
+4 new endpoints and 2 removed endpoints.
 
-- **Get Incidents.** New `GET /v2/api/incidents` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  GET api.paloaltonetworks.com/v2/api/incidents
-  ```
+<details><summary>View all endpoints (5)</summary>
 
-- **Get Incident Details.** New `GET /v2/api/incidents/{incidentID}` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  GET api.paloaltonetworks.com/v2/api/incidents/{incidentID}
-  ```
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v4/api/incidents` | Retrieve paginated incident records using token |
+| POST | `/v4/api/incidents` | Retrieve initial incident records with token |
+| POST | `/v4/api/incidents/download` | Get signed download URL for incidents |
+| POST | `/v4/api/incidents/management` | Update key details for incidents |
+| GET | `/v4/api/incidents/{id}` | Retrieve incident details by ID |
 
-- **Retrieve paginated incident records using token.** New `GET /v4/api/incidents` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  GET api.paloaltonetworks.com/v4/api/incidents
-  ```
+</details>
 
-- **Retrieve initial incident records with token.** New `POST /v4/api/incidents` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  POST api.paloaltonetworks.com/v4/api/incidents
-  ```
+See [DLP APIs](/dlp/api/) for full details.
 
-- **Get signed download URL for incidents.** New `POST /v4/api/incidents/download` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  POST api.paloaltonetworks.com/v4/api/incidents/download
-  ```
+---
 
-- **Update key details for incidents.** New `POST /v4/api/incidents/management` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  POST api.paloaltonetworks.com/v4/api/incidents/management
-  ```
+## July 2026
 
-- **Retrieve incident details by ID.** New `GET /v4/api/incidents/{id}` endpoint now available.
-  [Dlp API reference →](/dlp/api/dlp)
-  ```
-  GET api.paloaltonetworks.com/v4/api/incidents/{id}
-  ```
+### DLP — DLP API Spec (Updated)
 
-### Removed
+15 new endpoints added, 3 endpoints removed.
 
-- **List Data Filtering Profiles.** The `GET /v2/api/data-filtering-profiles` endpoint has been removed.
-  ```
-  GET api.paloaltonetworks.com/v2/api/data-filtering-profiles
-  ```
+<details><summary>View all endpoints (15 new)</summary>
 
-- **Get Data Filtering Profile.** The `GET /v2/api/data-filtering-profiles/{resourceId}` endpoint has been removed.
-  ```
-  GET api.paloaltonetworks.com/v2/api/data-filtering-profiles/{resourceId}
-  ```
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v1/api/incidents/assignee` | Retrieve all incident assignees |
+| PUT | `/v1/api/incidents/assignee` | Create or update an incident assignee |
+| GET | `/v1/api/incidents/assignee/{assigneeId}` | Retrieve assignee details by ID |
+| PUT | `/v1/api/incidents/{incidentID}/assignee` | Assign an incident to a user |
+| DELETE | `/v1/api/incidents/{incidentID}/notes` | Delete notes from an incident |
+| PUT | `/v1/api/incidents/{incidentID}/notes` | Update notes on an incident |
+| PUT | `/v1/api/incidents/{incidentID}/resolution-status` | Update the resolution status of an incident |
+| GET | `/v1/public/report/{reportId}` | Retrieve a report by ID |
+| GET | `/v2/api/incidents` | Retrieve DLP incidents |
+| GET | `/v2/api/incidents/{incidentID}` | Retrieve details for a specific incident |
+| GET | `/v4/api/incidents` | Retrieve paginated incident records using token |
+| POST | `/v4/api/incidents` | Retrieve initial incident records with token |
+| POST | `/v4/api/incidents/download` | Get signed download URL for incidents |
+| POST | `/v4/api/incidents/management` | Update key details for incidents |
+| GET | `/v4/api/incidents/{id}` | Retrieve incident details by ID |
 
-- **Update Data Filtering Profile.** The `PUT /v2/api/data-filtering-profiles/{resourceId}` endpoint has been removed.
-  ```
-  PUT api.paloaltonetworks.com/v2/api/data-filtering-profiles/{resourceId}
-  ```
+</details>
+
+**Removed endpoints:**
+
+| Method | Endpoint |
+| ------ | -------- |
+| GET | `/v2/api/data-filtering-profiles` |
+| GET | `/v2/api/data-filtering-profiles/{resourceId}` |
+| PUT | `/v2/api/data-filtering-profiles/{resourceId}` |
+
+See [DLP APIs](/dlp/api/) for full details.
+
+---
+
+## March 2026
+
+### DLP — Data Patterns (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/data-patterns` | List all data patterns |
+| POST | `/v2/api/data-patterns` | Create a data pattern |
+| GET | `/v2/api/data-patterns/{resourceId}` | Retrieve a data pattern by ID |
+| PUT | `/v2/api/data-patterns/{resourceId}` | Update a data pattern |
+| PATCH | `/v2/api/data-patterns/{resourceId}` | Partially update a data pattern |
+| DELETE | `/v2/api/data-patterns/{resourceId}` | Delete a data pattern |
+
+See [Data Patterns API](/dlp/api/) for full details.
+
+---
+
+### DLP — Data Profiles (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/data-profiles` | List all data profiles |
+| POST | `/v2/api/data-profiles` | Create a data profile |
+| GET | `/v2/api/data-profiles/{resourceId}` | Retrieve a data profile by ID |
+| PUT | `/v2/api/data-profiles/{resourceId}` | Update a data profile |
+| PATCH | `/v2/api/data-profiles/{resourceId}` | Partially update a data profile |
+
+See [Data Profiles API](/dlp/api/) for full details.
+
+---
+
+### DLP — Dictionaries (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/dictionaries` | List all dictionaries |
+| POST | `/v2/api/dictionaries` | Create a dictionary |
+| GET | `/v2/api/dictionaries/{resourceId}` | Retrieve a dictionary by ID |
+| PUT | `/v2/api/dictionaries/{resourceId}` | Update a dictionary |
+| PATCH | `/v2/api/dictionaries/{resourceId}` | Partially update a dictionary |
+| DELETE | `/v2/api/dictionaries/{resourceId}` | Delete a dictionary |
+
+See [Dictionaries API](/dlp/api/) for full details.
+
+---
+
+### DLP — Document Types (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/document-types` | List all document types |
+| POST | `/v2/api/document-types` | Create a document type |
+| GET | `/v2/api/document-types/{resourceId}` | Retrieve a document type by ID |
+| PUT | `/v2/api/document-types/{resourceId}` | Update a document type |
+| PATCH | `/v2/api/document-types/{resourceId}` | Partially update a document type |
+| DELETE | `/v2/api/document-types/{resourceId}` | Delete a document type |
+
+See [Document Types API](/dlp/api/) for full details.
+
+---
+
+### DLP — EDM Datasets (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/edm-datasets` | List all EDM datasets |
+| GET | `/v2/api/edm-datasets/{resourceId}` | Retrieve an EDM dataset by ID |
+| DELETE | `/v2/api/edm-datasets/{resourceId}` | Delete an EDM dataset |
+
+See [EDM Datasets API](/dlp/api/) for full details.
+
+---
+
+### DLP — Endpoint Policies (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/endpoint-policies` | List all endpoint policies |
+| POST | `/v2/api/endpoint-policies` | Create an endpoint policy |
+| GET | `/v2/api/endpoint-policies/{resourceId}` | Retrieve an endpoint policy by ID |
+| PUT | `/v2/api/endpoint-policies/{resourceId}` | Update an endpoint policy |
+| PATCH | `/v2/api/endpoint-policies/{resourceId}` | Partially update an endpoint policy |
+| DELETE | `/v2/api/endpoint-policies/{resourceId}` | Delete an endpoint policy |
+
+See [Endpoint Policies API](/dlp/api/) for full details.
+
+---
+
+### DLP — Incidents API (New)
+
+<details><summary>View all endpoints (9)</summary>
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v1/api/incidents/assignee` | Retrieve all incident assignees |
+| PUT | `/v1/api/incidents/assignee` | Create or update an incident assignee |
+| GET | `/v1/api/incidents/assignee/{assigneeId}` | Retrieve assignee details by ID |
+| PUT | `/v1/api/incidents/{incidentID}/assignee` | Assign an incident to a user |
+| DELETE | `/v1/api/incidents/{incidentID}/notes` | Delete notes from an incident |
+| PUT | `/v1/api/incidents/{incidentID}/notes` | Update notes on an incident |
+| PUT | `/v1/api/incidents/{incidentID}/resolution-status` | Update the resolution status of an incident |
+| GET | `/v2/api/incidents` | Retrieve DLP incidents |
+| GET | `/v2/api/incidents/{incidentID}` | Retrieve details for a specific incident |
+
+</details>
+
+See [Incidents API](/dlp/api/) for full details.
+
+---
+
+### DLP — Incidents API Beta (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v4/api/incidents` | Retrieve paginated DLP incidents |
+| POST | `/v4/api/incidents` | Query DLP incident inventory |
+| POST | `/v4/api/incidents/download` | Generate a signed URL for incident download |
+| POST | `/v4/api/incidents/management` | Update incident management properties |
+| GET | `/v4/api/incidents/{id}` | Retrieve incident details by ID |
+
+See [Incidents API (Beta)](/dlp/api/) for full details.
+
+---
+
+### DLP — OCR Enablement (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/ocr` | Retrieve OCR enablement status |
+| PUT | `/v2/api/ocr` | Update OCR enablement settings |
+
+See [OCR Enablement API](/dlp/api/) for full details.
+
+---
+
+### DLP — Peripherals (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v2/api/peripherals` | List all peripherals |
+| POST | `/v2/api/peripherals` | Create a peripheral |
+| GET | `/v2/api/peripherals/{resourceId}` | Retrieve a peripheral by ID |
+| PUT | `/v2/api/peripherals/{resourceId}` | Update a peripheral |
+| DELETE | `/v2/api/peripherals/{resourceId}` | Delete a peripheral |
+
+See [Peripherals API](/dlp/api/) for full details.
+
+---
+
+### DLP — Reports API (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/v1/public/report/{reportId}` | Retrieve report details by ID |
+
+See [Reports API](/dlp/api/) for full details.
+
+---
+
+## November 2023
+
+### Email DLP — Email DLP API (New)
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/incident/api/v1/incidents` | Retrieve email DLP incident details |
+| PATCH | `/incident/api/v1/incidents/{incidentId}/status` | Update the status of an email DLP incident |
+| GET | `/report/api/v1/reports/{reportId}` | Retrieve a DLP report by ID |
+
+See [Email DLP API](/email-dlp/api/) for full details.
 
 ---

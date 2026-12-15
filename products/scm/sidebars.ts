@@ -87,8 +87,7 @@ module.exports = {
           ],
         },
       ],
-    },  
-                 
+    },
     {
       type: "category",
       label: "SASE Configuration",
@@ -134,9 +133,27 @@ module.exports = {
           items: [
             {
               type: "doc",
-              id: "scm/api/config/sase/network configurations/network-api",
+              id: "scm/api/config/sase/network/network-api",
             },
-            require("./api/config/sase/network configurations/sidebar"),
+            require("./api/config/sase/network/sidebar"),
+            {
+              type: "category",
+              label: "Logical Routers",
+              collapsed: true,
+              items: [require("./api/config/sase/network/logical-routers/sidebar")],
+            },
+            {
+              type: "category",
+              label: "Virtual Routers",
+              collapsed: true,
+              items: [require("./api/config/sase/network/virtual-routers/sidebar")],
+            },
+            {
+              type: "category",
+              label: "VR Routing Profiles",
+              collapsed: true,
+              items: [require("./api/config/sase/network/vr-routing-profiles/sidebar")],
+            },
           ],
         },
         {
@@ -270,6 +287,24 @@ module.exports = {
               id: "scm/api/config/ngfw/network/network-api",
             },
             require("./api/config/ngfw/network/sidebar"),
+            {
+              type: "category",
+              label: "Logical Routers",
+              collapsed: true,
+              items: [require("./api/config/ngfw/network/logical-routers/sidebar")],
+            },
+            {
+              type: "category",
+              label: "Virtual Routers",
+              collapsed: true,
+              items: [require("./api/config/ngfw/network/virtual-routers/sidebar")],
+            },
+            {
+              type: "category",
+              label: "VR Routing Profiles",
+              collapsed: true,
+              items: [require("./api/config/ngfw/network/vr-routing-profiles/sidebar")],
+            },
           ],
         },
         {
@@ -322,7 +357,7 @@ module.exports = {
     },
     {
       type: "category",
-      label: "Posture API",
+      label: "Posture",
       collapsed: true,
       items: [
         {
@@ -331,22 +366,35 @@ module.exports = {
         },
         {
           type: "category",
-          label: "Checks",
+          label: "Posture Check APIs",
           collapsed: true,
           items: [
-            ...require("./api/config/posture-management/sidebar")
+            "scm/api/config/posture-management/checks/posture-check-apis-introduction",
+            ...require("./api/config/posture-management/checks/sidebar").slice(1),
           ],
         },
         {
           type: "category",
-          label: "Compliance Frameworks",
+          label: "Compliance Center API",
           collapsed: true,
-          link: {
-            type: 'generated-index',
-            title: 'Compliance Framework',
-          },
           items: [
-          require("./api/config/posture-management/compliance-framework/sidebar"),
+            ...require("./api/config/posture-management/compliance-framework/sidebar").slice(1),
+          ],
+        },
+        {
+          type: "category",
+          label: "Policy Optimizer API",
+          collapsed: true,
+          items: [
+            ...require("./api/config/posture-management/policy-optimizer/sidebar").slice(1),
+          ],
+        },
+        {
+          type: "category",
+          label: "Config Cleanup API",
+          collapsed: true,
+          items: [
+            ...require("./api/config/posture-management/config-cleanup/sidebar"),
           ],
         },
       ],
@@ -448,6 +496,18 @@ module.exports = {
             require("./api/config/cloudngfw/security/sidebar"),
           ],
         },
+      ],
+    },
+    {
+      type: "category",
+      label: "Secure Agentless Access (SAA) Configuration",
+      collapsed: true,
+      items: [
+        {
+          type: "doc",
+          id: "scm/api/config/secure_agentless_access/introduction",
+        },
+        require("./api/config/secure_agentless_access/sidebar"),
       ],
     },
   ],
