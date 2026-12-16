@@ -20,13 +20,13 @@ Limit values can change between releases. Do not hardcode them into integration 
 
 ## Rate limit
 
-The API accepts **600 requests per minute per tenant**, counted in fixed one-minute windows. If a window goes over 600, every request fails for the rest of that window and for the whole next window: a block of one to two minutes, depending on when in the window you went over. Capacity then comes back all at once.
+The API accepts **600 requests per minute per tenant**, counted in one-minute windows. If a window goes over 600, every request fails with `429` for **5 minutes**. Capacity then comes back all at once.
 
 | Property | Value |
 |---|---|
 | Allowance | 600 requests per minute |
-| Window | Fixed, one minute |
-| Block after exceeding | Rest of the current window plus the next window (1 to 2 minutes) |
+| Window | One minute |
+| Block after exceeding | 5 minutes |
 | Keyed on | Tenant service group (`tsg_id`) |
 | Shared across | All endpoints and all clients of the tenant |
 
@@ -43,7 +43,7 @@ Every response, including a `429`, reports the state of your allowance:
 | `RateLimit-Limit` | Total allowance for the current window (requests per minute per tenant) |
 | `RateLimit-Remaining` | Requests left in the current window |
 
-The API does not return a `Retry-After` header or a reset timestamp.
+`429` responses also include `Retry-After: 1.0`, which does not reflect the 5-minute block duration; ignore it and do not retry after 1 second. The API does not return a reset timestamp.
 
 ### When you exceed the limit
 
@@ -61,7 +61,7 @@ The API returns `429 Too Many Requests`. The response, body and headers, comes f
 
 - **Pace yourself instead of bursting.** Read `RateLimit-Remaining` on every response and slow down as it approaches zero. Spreading calls evenly, at under 10 per second, avoids hitting the limit at all.
 - **Handle `429` by status code.** Do not parse the body for `error.code`: the gateway body uses `_error`. Every operation in the OpenAPI specification declares `429` with this body (`RateLimitResponse`), so a generated client can map it to a typed error.
-- **Wait 60 seconds, then retry slowly.** Retrying while blocked neither shortens nor extends the block. It only produces more `429` responses. After 60 seconds, send one request every 15 seconds until one succeeds, then resume at a paced rate.
+- **Wait, then probe slowly until the 5-minute block clears.** Retrying while blocked neither shortens nor extends the block; it only produces more `429` responses. Wait at least 60 seconds, then send one request every 30 seconds (up to 5 minutes) until one succeeds, then resume at a paced rate. Do not rely on the `Retry-After: 1.0` header.
 
 ---
 

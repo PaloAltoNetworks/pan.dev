@@ -39,7 +39,7 @@ Most error responses use a structured **error envelope**, so your automation can
 | 409 | Conflict (for example, publishing an empty draft, a concurrent rule edit, or another publish in progress) | Inspect `error.code`: `CONFLICT` is often safe to ignore, `PUBLISH_IN_PROGRESS` is safe to retry after a short wait |
 | 413 | Request body or uploaded file too large | Reduce the payload; see [System limits](/prisma-browser/guide/system-limits). Branch on the status: an oversized request body gets the gateway's body, not this envelope |
 | 422 | Well-formed request the server cannot act on | Inspect the message and adjust the request |
-| 429 | Tenant rate limit exceeded | Wait 60 seconds, then retry every 15 seconds. The body is the gateway's, not this envelope; pace calls with the `RateLimit-Remaining` header. See [System limits](/prisma-browser/guide/system-limits#rate-limit) |
+| 429 | Tenant rate limit exceeded | Wait for the 5-minute block to clear (wait at least 60 seconds, then probe every 30 seconds; ignore `Retry-After: 1.0`). The body is the gateway's, not this envelope; pace calls with the `RateLimit-Remaining` header. See [System limits](/prisma-browser/guide/system-limits#rate-limit) |
 | 500 | Server error, or a response too large to return (`RESPONSE_TOO_LARGE`) | Retry with backoff; for `RESPONSE_TOO_LARGE`, request a smaller `limit` and continue with the cursor. If the error persists, contact support |
 | 501 | Operation not supported for the objects you named | Do not retry; inspect `error.code` |
 
