@@ -13,6 +13,14 @@ keywords:
 
 These release notes identify API changes made for the various Strata Cloud Manager services.
 
+## December 2026
+
+### Strata Cloud Manager — Network (Updated)
+
+Additional endpoint and schema updates.
+
+See [Network APIs](/scm/api/config/sase/network/network-services/) for full details.
+
 ## November 2026
 
 ### Strata Cloud Manager — Ngts (Updated)
