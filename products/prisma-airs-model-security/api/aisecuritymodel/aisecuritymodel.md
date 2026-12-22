@@ -31,7 +31,7 @@ The API is divided into two distinct planes:
 
 - Workspaces serve as logical subdivisions inside a tenant, allowing organizations to segregate SCSGs, scan submissions, and security evaluations. Any API call can explicitly target a dedicated workspace. Requests that omit this detail fall back to the default scope, `workspace_default`.
 - To direct requests toward a designated workspace, include the `x-workspace-id` request header containing the identifier (max 32 characters). All assets generated within a given workspace, including policy rules, SCSGs, scan evaluations, and rule overrides, remain strictly isolated to that workspace. Scan outcomes from one environment stay invisible to queries executed under another.
-- When using the SDK, set the `MODEL_SECURITY_SCOPE_NAME` environment variable on versions later than 1.1.10 to automatically scope outbound API traffic instead of populating HTTP headers manually. When unset, SDK interactions default to `workspace_default`.
+- When using the SDK, set the `MODEL_SECURITY_SCOPE_NAME` environment variable on versions later than 1.1.11 to automatically scope outbound API traffic instead of populating HTTP headers manually. When unset, SDK interactions default to `workspace_default`.
 
 ### Pagination
 
