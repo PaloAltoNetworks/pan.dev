@@ -20,6 +20,11 @@ These release notes identify API changes made for the various Strata Cloud Manag
 Additional endpoint and schema updates.
 
 See [Objects APIs](/scm/api/config/sase/objects/objects/) for full details.
+### Strata Cloud Manager — Network (Updated)
+
+Additional endpoint and schema updates.
+
+See [Network APIs](/scm/api/config/sase/network/network-services/) for full details.
 
 ## November 2026
 
